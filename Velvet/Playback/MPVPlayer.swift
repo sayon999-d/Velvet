@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import QuartzCore
+import IOKit.pwr_mgt
 import Libmpv
 import OSLog
 
@@ -308,6 +309,8 @@ final class MPVPlayer {
     /// Playback stalled waiting for data; the argument is mpv's download rate in Mbit/s.
     @ObservationIgnored var onStall: ((Double) -> Void)?
     @ObservationIgnored private var playedSinceLoad = false
+    @ObservationIgnored private var isFileActive = false
+    @ObservationIgnored nonisolated(unsafe) private var sleepAssertionID: IOPMAssertionID?
 
     @ObservationIgnored private let core: MPVCore?
     @ObservationIgnored private var lastPublishedPosition: Double = -1
@@ -342,11 +345,14 @@ final class MPVPlayer {
         layer.drawableSize = Self.renderSize(for: CGSize(width: 1920, height: 1080))
 
         core = MPVCore(layer: layer, options: [
-            // Cheap scalers and no extra passes, except for downscaling: a 4K or 1080p video in
-            // a window or in PiP is shrunk 2–6×, and bilinear aliases badly at those ratios.
+            // Cheap scalers and no extra passes for low CPU/GPU usage, especially in PiP.
             ("profile", "fast"),
-            ("dscale", "hermite"),
-            ("correct-downscaling", "yes"),
+            ("scale", "bilinear"),
+            ("cscale", "bilinear"),
+            ("dscale", "bilinear"),
+            ("correct-downscaling", "no"),
+            ("deband", "no"),
+            ("interpolation", "no"),
             ("vo", "gpu-next"),
             ("gpu-api", "vulkan"),
             ("gpu-context", "moltenvk"),
@@ -356,7 +362,8 @@ final class MPVPlayer {
             // were heard that late. YouTube audio is stereo, so nothing is downmixed.
             ("audio-format", "float"),
             ("audio-channels", "stereo"),
-            ("hwdec", options.hardwareDecoding ? "videotoolbox" : "no"),
+            ("hwdec", options.hardwareDecoding ? "auto-safe" : "no"),
+            ("hwdec-codecs", "all"),
             // HDR video: output in its own colour space (an HDR swapchain on the Metal layer)
             // instead of tone-mapping it down to SDR. mpv only switches for HDR content.
             ("target-colorspace-hint", options.hdr ? "yes" : "no"),
@@ -437,6 +444,9 @@ final class MPVPlayer {
     }
 
     deinit {
+        if let id = sleepAssertionID {
+            IOPMAssertionRelease(id)
+        }
         core?.shutdown()
     }
 
@@ -448,7 +458,9 @@ final class MPVPlayer {
         failure = nil
         hasEnded = false
         isLoading = true
+        isFileActive = true
         playedSinceLoad = false
+        updateSleepAssertion()
         core.set("video-aspect-override", "no")
         position = startAt
         lastPublishedPosition = -1
@@ -676,7 +688,11 @@ final class MPVPlayer {
 
     func setAudioDelay(milliseconds: Int) { core?.setDouble("audio-delay", Double(milliseconds) / 1000) }
 
-    func stop() { core?.command(["stop"]) }
+    func stop() {
+        isFileActive = false
+        updateSleepAssertion()
+        core?.command(["stop"])
+    }
 
     /// Shows a local caption file (replacing any current one).
     func showCaptions(file: URL, title: String, language: String) {
@@ -694,7 +710,12 @@ final class MPVPlayer {
     private func apply(_ name: String, _ value: MPVCore.PropertyValue) {
         switch (name, value) {
         case ("pause", .flag(let v)):
-            if v != isPaused { isPaused = v; onPauseChange?(v); onPictureInPicturePauseChange?(v) }
+            if v != isPaused {
+                isPaused = v
+                updateSleepAssertion()
+                onPauseChange?(v)
+                onPictureInPicturePauseChange?(v)
+            }
         case ("paused-for-cache", .flag(let v)):
             isBuffering = v
             if v {
@@ -708,11 +729,13 @@ final class MPVPlayer {
         case ("eof-reached", .flag(let v)):
             if v && !hasEnded { onEnded?() }
             hasEnded = v
+            updateSleepAssertion()
         case ("mute", .flag(let v)): isMuted = v
         case ("volume", .double(let v)): volume = v
         case ("speed", .double(let v)): speed = v
         case ("duration", .double(let v)): duration = v
-        case ("demuxer-cache-time", .double(let v)): bufferedUntil = v
+        case ("demuxer-cache-time", .double(let v)):
+            if abs(v - bufferedUntil) >= 1.0 || v < bufferedUntil { bufferedUntil = v }
         case ("time-pos", .double(let v)):
             playedSinceLoad = true
             onTimeChange?(v)
@@ -748,6 +771,8 @@ final class MPVPlayer {
             isLoading = false
         case MPV_EVENT_END_FILE:
             isLoading = false
+            isFileActive = false
+            updateSleepAssertion()
         default:
             break
         }
@@ -756,6 +781,27 @@ final class MPVPlayer {
     /// Records a load failure reported elsewhere (e.g. stream resolution).
     func fail(_ message: String) {
         isLoading = false
+        isFileActive = false
         failure = message
+        updateSleepAssertion()
+    }
+
+    private func updateSleepAssertion() {
+        let shouldHold = !isPaused && !hasEnded && failure == nil && isFileActive
+        if shouldHold, sleepAssertionID == nil {
+            var id: IOPMAssertionID = 0
+            let result = IOPMAssertionCreateWithName(
+                kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
+                IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                "Velvet video playback" as CFString,
+                &id
+            )
+            if result == kIOReturnSuccess {
+                sleepAssertionID = id
+            }
+        } else if !shouldHold, let id = sleepAssertionID {
+            IOPMAssertionRelease(id)
+            sleepAssertionID = nil
+        }
     }
 }

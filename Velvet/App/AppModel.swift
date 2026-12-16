@@ -814,8 +814,31 @@ final class AppModel {
                 self.windowVisibilityChanged(visible: onSpace)
             }
         }
+        // Switching to another app does not occlude the window if it remains partially visible,
+        // so also react to app activation changes.
+        for observer in appActiveObservers { NotificationCenter.default.removeObserver(observer) }
+        appActiveObservers = [
+            NotificationCenter.default.addObserver(
+                forName: NSApplication.didResignActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.windowVisibilityChanged(visible: false)
+                }
+            },
+            NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, let window = self.mainWindow,
+                          !window.isMiniaturized, window.isVisible,
+                          window.occlusionState.contains(.visible), window.isOnActiveSpace else { return }
+                    self.windowVisibilityChanged(visible: true)
+                }
+            }
+        ]
     }
     @ObservationIgnored private var spaceObserver: NSObjectProtocol?
+    @ObservationIgnored private var appActiveObservers: [NSObjectProtocol] = []
 
     /// Swiping to another Space (or minimizing/covering the window) hides it: continue the
     /// playing video in PiP. Coming back ends an automatic PiP.
