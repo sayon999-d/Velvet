@@ -103,16 +103,21 @@ func crimsonPlay(_ ctx: CGContext, center: CGPoint, size: CGFloat, glow: CGFloat
     ctx.restoreGState()
 }
 
-// B4: brushed nap background, crimson play with a thin bright rim and no glow
+// Clean white background with a solid red right-angled play triangle.
 render("Velvet-1024") { ctx in
-    linear(ctx, [color(0x2C2528), color(0x0C0A0B)], from: CGPoint(x: 512, y: 924), to: CGPoint(x: 512, y: 100))
-    nap(ctx, in: body, angle: -0.6, alpha: 0.045)
-    ctx.saveGState(); ctx.setBlendMode(.screen)
-    radial(ctx, [color(0x6B5A60, 0.4), color(0x6B5A60, 0)], center: CGPoint(x: 330, y: 820), radius: 500)
-    ctx.restoreGState()
-    let c = CGPoint(x: 532, y: 512)
-    crimsonPlay(ctx, center: c, size: 360, glow: 0)
-    ctx.addPath(playPath(center: c, size: 360, corner: 52)); ctx.setStrokeColor(color(0xFF8A98, 0.55)); ctx.setLineWidth(5); ctx.strokePath()
+    ctx.setFillColor(color(0xFFFFFF))
+    ctx.fill(body)
+    let c = CGPoint(x: 536, y: 512)
+    let h: CGFloat = 380
+    let w: CGFloat = h * 0.90
+    let triangle = CGMutablePath()
+    triangle.move(to: CGPoint(x: c.x - w * 0.45, y: c.y - h / 2))
+    triangle.addLine(to: CGPoint(x: c.x - w * 0.45, y: c.y + h / 2))
+    triangle.addLine(to: CGPoint(x: c.x + w * 0.55, y: c.y))
+    triangle.closeSubpath()
+    ctx.addPath(triangle)
+    ctx.setFillColor(color(0xFF0000))
+    ctx.fillPath()
 }
 
 

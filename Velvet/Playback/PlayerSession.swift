@@ -234,6 +234,24 @@ final class PlayerSession: Identifiable {
         return VideoQuality.allCases.filter { q in q == .auto || heights.contains(q.rawValue) }
     }
 
+    /// Label for a quality menu item, including fps when > 30 and HDR when applicable.
+    func qualityMenuLabel(for q: VideoQuality) -> String {
+        guard q != .auto else { return q.label }
+        let matching = info?.formats.filter { $0.hasVideo && $0.tier == q.rawValue } ?? []
+        let best = matching.max { ($0.fps ?? 0) < ($1.fps ?? 0) }
+        var text = "\(q.rawValue)p"
+        if let fps = best?.fps, fps.rounded() > 30 {
+            text += "\(Int(fps.rounded()))"
+        }
+        if q == .p2160 {
+            text += " (4K)"
+        }
+        if matching.contains(where: \.isHDR) {
+            text += " HDR"
+        }
+        return text
+    }
+
     func retry() {
         failedLoads = 0
         Task { await resolver.invalidate(video.id) }

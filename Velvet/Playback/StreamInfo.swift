@@ -56,6 +56,15 @@ nonisolated struct StreamFormat: Hashable, Sendable {
         return "\(tier)p (\(width)×\(height))"
     }
 
+    /// "1080p60" when frame rate > 30 fps, else "1080p".
+    var shortResolutionLabel: String {
+        guard let tier else { return "" }
+        if let fps, fps.rounded() > 30 {
+            return "\(tier)p\(Int(fps.rounded()))"
+        }
+        return "\(tier)p"
+    }
+
     var hasVideo: Bool { vcodec.map { $0 != "none" } ?? false }
     var hasAudio: Bool { acodec.map { $0 != "none" } ?? false }
     var isHLS: Bool { protocolName.hasPrefix("m3u8") }

@@ -155,9 +155,24 @@ struct PlayerView: View {
         .onTapGesture(count: 2) { onToggleFullscreen() }
         .onTapGesture { player.togglePause(); showControls() }
         .onContinuousHover { phase in
-            if case .active = phase { showControls() }
+            switch phase {
+            case .active:
+                showControls()
+            case .ended:
+                NSCursor.setHiddenUntilMouseMoves(false)
+            }
         }
         .onAppear { focused = true; showControls() }
+        .onDisappear { hideTask?.cancel(); NSCursor.setHiddenUntilMouseMoves(false) }
+        .onChange(of: player.isPaused) { _, paused in
+            if paused {
+                hideTask?.cancel()
+                controlsVisible = true
+                NSCursor.setHiddenUntilMouseMoves(false)
+            } else {
+                showControls()
+            }
+        }
         .focusable()
         .focusEffectDisabled()
         .focused($focused)
@@ -211,11 +226,15 @@ struct PlayerView: View {
 
     private func showControls() {
         controlsVisible = true
+        NSCursor.setHiddenUntilMouseMoves(false)
         hideTask?.cancel()
         hideTask = Task {
-            try? await Task.sleep(for: .seconds(2.5))
+            try? await Task.sleep(for: .seconds(1.8))
             guard !Task.isCancelled else { return }
             controlsVisible = false
+            if !player.isPaused && !player.hasEnded && player.failure == nil {
+                NSCursor.setHiddenUntilMouseMoves(true)
+            }
         }
     }
 
@@ -403,13 +422,14 @@ struct PlayerControls: View {
     private var qualityMenu: some View {
         Menu {
             ForEach(session.availableQualities) { q in
+                let label = session.qualityMenuLabel(for: q)
                 Button { session.chooseQuality(q) } label: {
-                    if q == session.quality { Label(q.label, systemImage: "checkmark") } else { Text(q.label) }
+                    if q == session.quality { Label(label, systemImage: "checkmark") } else { Text(label) }
                 }
             }
         } label: {
             HStack(spacing: 3) {
-                Text(session.selection?.video.tier.map { String($0) + "p" } ?? "Auto")
+                Text(session.selection?.video.shortResolutionLabel ?? "Auto")
                 if session.selection?.video.isHDR == true {
                     Text("HDR").font(.system(size: 9, weight: .heavy))
                         .padding(.horizontal, 3).padding(.vertical, 1)

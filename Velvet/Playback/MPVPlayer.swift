@@ -310,7 +310,9 @@ final class MPVPlayer {
     @ObservationIgnored var onStall: ((Double) -> Void)?
     @ObservationIgnored private var playedSinceLoad = false
     @ObservationIgnored private var isFileActive = false
+    @ObservationIgnored private let powerLog = Logger(subsystem: "com.subhash.Velvet", category: "Power")
     @ObservationIgnored nonisolated(unsafe) private var sleepAssertionID: IOPMAssertionID?
+    @ObservationIgnored nonisolated(unsafe) private var sleepActivity: NSObjectProtocol?
 
     @ObservationIgnored private let core: MPVCore?
     @ObservationIgnored private var lastPublishedPosition: Double = -1
@@ -345,14 +347,17 @@ final class MPVPlayer {
         layer.drawableSize = Self.renderSize(for: CGSize(width: 1920, height: 1080))
 
         core = MPVCore(layer: layer, options: [
-            // Cheap scalers and no extra passes for low CPU/GPU usage, especially in PiP.
+            // High-clarity Retina scaling with display-synced frame pacing and no interpolation.
             ("profile", "fast"),
-            ("scale", "bilinear"),
-            ("cscale", "bilinear"),
-            ("dscale", "bilinear"),
-            ("correct-downscaling", "no"),
+            ("scale", "spline36"),
+            ("cscale", "spline36"),
+            ("dscale", "hermite"),
+            ("correct-downscaling", "yes"),
             ("deband", "no"),
+            ("video-sync", "display-resample"),
             ("interpolation", "no"),
+            ("stop-screensaver", "yes"),
+            ("cursor-autohide", "1000"),
             ("vo", "gpu-next"),
             ("gpu-api", "vulkan"),
             ("gpu-context", "moltenvk"),
@@ -444,6 +449,9 @@ final class MPVPlayer {
     }
 
     deinit {
+        if let activity = sleepActivity {
+            ProcessInfo.processInfo.endActivity(activity)
+        }
         if let id = sleepAssertionID {
             IOPMAssertionRelease(id)
         }
@@ -460,7 +468,7 @@ final class MPVPlayer {
         isLoading = true
         isFileActive = true
         playedSinceLoad = false
-        updateSleepAssertion()
+        updateSleepAssertion(reason: "load")
         core.set("video-aspect-override", "no")
         position = startAt
         lastPublishedPosition = -1
@@ -518,6 +526,7 @@ final class MPVPlayer {
     func makePictureInPictureView() -> MPVSurfaceView {
         let view = MPVSurfaceView()
         isInPictureInPicture = true
+        applyScalingProfile(lowPower: true)
         host(in: view)
         return view
     }
@@ -535,7 +544,25 @@ final class MPVPlayer {
     /// PiP ended: give the layer back to the page's player view.
     func returnFromPictureInPicture() {
         isInPictureInPicture = false
+        applyScalingProfile(lowPower: false)
         if let inlineSurface { host(in: inlineSurface) }
+    }
+
+    private func applyScalingProfile(lowPower: Bool) {
+        guard let core else { return }
+        if lowPower {
+            core.set("scale", "bilinear")
+            core.set("cscale", "bilinear")
+            core.set("dscale", "bilinear")
+            core.set("correct-downscaling", "no")
+            core.set("video-sync", "audio")
+        } else {
+            core.set("scale", "spline36")
+            core.set("cscale", "spline36")
+            core.set("dscale", "hermite")
+            core.set("correct-downscaling", "yes")
+            core.set("video-sync", "display-resample")
+        }
     }
 
     // MARK: - Render size
@@ -690,7 +717,7 @@ final class MPVPlayer {
 
     func stop() {
         isFileActive = false
-        updateSleepAssertion()
+        updateSleepAssertion(reason: "stopped")
         core?.command(["stop"])
     }
 
@@ -712,7 +739,7 @@ final class MPVPlayer {
         case ("pause", .flag(let v)):
             if v != isPaused {
                 isPaused = v
-                updateSleepAssertion()
+                updateSleepAssertion(reason: v ? "paused" : "resumed")
                 onPauseChange?(v)
                 onPictureInPicturePauseChange?(v)
             }
@@ -729,7 +756,7 @@ final class MPVPlayer {
         case ("eof-reached", .flag(let v)):
             if v && !hasEnded { onEnded?() }
             hasEnded = v
-            updateSleepAssertion()
+            updateSleepAssertion(reason: v ? "ended" : "resumed")
         case ("mute", .flag(let v)): isMuted = v
         case ("volume", .double(let v)): volume = v
         case ("speed", .double(let v)): speed = v
@@ -769,10 +796,14 @@ final class MPVPlayer {
         switch event {
         case MPV_EVENT_FILE_LOADED:
             isLoading = false
+            isFileActive = true
+            updateSleepAssertion(reason: "file loaded")
         case MPV_EVENT_END_FILE:
-            isLoading = false
-            isFileActive = false
-            updateSleepAssertion()
+            // Ignore end-of-file events fired by the previous stream while a replacement is loading.
+            if !isLoading {
+                isFileActive = false
+                updateSleepAssertion(reason: "end-file")
+            }
         default:
             break
         }
@@ -783,25 +814,43 @@ final class MPVPlayer {
         isLoading = false
         isFileActive = false
         failure = message
-        updateSleepAssertion()
+        updateSleepAssertion(reason: "error")
     }
 
-    private func updateSleepAssertion() {
+    private func updateSleepAssertion(reason: String) {
         let shouldHold = !isPaused && !hasEnded && failure == nil && isFileActive
-        if shouldHold, sleepAssertionID == nil {
-            var id: IOPMAssertionID = 0
-            let result = IOPMAssertionCreateWithName(
-                kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
-                IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                "Velvet video playback" as CFString,
-                &id
-            )
-            if result == kIOReturnSuccess {
-                sleepAssertionID = id
+        if shouldHold {
+            if sleepActivity == nil {
+                sleepActivity = ProcessInfo.processInfo.beginActivity(
+                    options: [.idleDisplaySleepDisabled, .userInitiated],
+                    reason: "Velvet video playback"
+                )
             }
-        } else if !shouldHold, let id = sleepAssertionID {
-            IOPMAssertionRelease(id)
-            sleepAssertionID = nil
+            if sleepAssertionID == nil {
+                var id: IOPMAssertionID = 0
+                let result = IOPMAssertionCreateWithName(
+                    kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
+                    IOPMAssertionLevel(kIOPMAssertionLevelOn),
+                    "Velvet video playback" as CFString,
+                    &id
+                )
+                if result == kIOReturnSuccess {
+                    sleepAssertionID = id
+                    powerLog.info("Display sleep assertion acquired (\(reason, privacy: .public))")
+                } else {
+                    powerLog.error("Failed to create display sleep assertion: \(result, privacy: .public)")
+                }
+            }
+        } else if sleepAssertionID != nil || sleepActivity != nil {
+            if let activity = sleepActivity {
+                ProcessInfo.processInfo.endActivity(activity)
+                sleepActivity = nil
+            }
+            if let id = sleepAssertionID {
+                IOPMAssertionRelease(id)
+                sleepAssertionID = nil
+            }
+            powerLog.info("Display sleep assertion released (\(reason, privacy: .public))")
         }
     }
 }

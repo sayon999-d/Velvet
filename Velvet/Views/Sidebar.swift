@@ -44,10 +44,7 @@ struct Sidebar: View {
 
 struct SidebarPanel: View {
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: SidebarMetrics.cornerRadius, style: .continuous)
-        shape
-            .fill(.primary.opacity(0.045))
-            .overlay(shape.strokeBorder(.primary.opacity(0.07)))
+        Color.clear
     }
 }
 

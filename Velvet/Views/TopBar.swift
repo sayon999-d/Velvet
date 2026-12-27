@@ -71,7 +71,13 @@ struct TopBar: View {
     var body: some View {
         HStack(spacing: 12) {
             HStack(spacing: 4) {
-                ChromeButton("Toggle Sidebar", symbol: "sidebar.left") { app.toggleSidebar() }
+                Button { app.toggleSidebar() } label: {
+                    Image(systemName: "sidebar.left")
+                }
+                .buttonStyle(ChromeButtonStyle())
+                .focusEffectDisabled()
+                .help("Toggle Sidebar")
+                .accessibilityLabel("Toggle Sidebar")
                 if content.back != nil || app.canGoBack {
                     ChromeButton("Back", symbol: "chevron.backward", shortcut: "[") {
                         if let back = content.back { back() } else { app.goBack() }
