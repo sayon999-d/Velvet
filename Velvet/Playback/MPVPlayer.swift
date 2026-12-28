@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import QuartzCore
+import CoreAudio
 import IOKit.pwr_mgt
 import Libmpv
 import OSLog
@@ -313,6 +314,7 @@ final class MPVPlayer {
     @ObservationIgnored private let powerLog = Logger(subsystem: "com.subhash.Velvet", category: "Power")
     @ObservationIgnored nonisolated(unsafe) private var sleepAssertionID: IOPMAssertionID?
     @ObservationIgnored nonisolated(unsafe) private var sleepActivity: NSObjectProtocol?
+    @ObservationIgnored nonisolated(unsafe) private var audioRouteListener: AudioObjectPropertyListenerBlock?
 
     @ObservationIgnored private let core: MPVCore?
     @ObservationIgnored private var lastPublishedPosition: Double = -1
@@ -367,6 +369,7 @@ final class MPVPlayer {
             // were heard that late. YouTube audio is stereo, so nothing is downmixed.
             ("audio-format", "float"),
             ("audio-channels", "stereo"),
+            ("audio-device", "auto"),
             ("hwdec", options.hardwareDecoding ? "auto-safe" : "no"),
             ("hwdec-codecs", "all"),
             // HDR video: output in its own colour space (an HDR swapchain on the Metal layer)
@@ -446,9 +449,18 @@ final class MPVPlayer {
                 self.onLoadFailure?(message ?? "Couldn't open the stream.")
             }
         }
+        installAudioRouteListener()
     }
 
     deinit {
+        if let listener = audioRouteListener {
+            var address = AudioObjectPropertyAddress(
+                mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.main, listener)
+        }
         if let activity = sleepActivity {
             ProcessInfo.processInfo.endActivity(activity)
         }
@@ -456,6 +468,23 @@ final class MPVPlayer {
             IOPMAssertionRelease(id)
         }
         core?.shutdown()
+    }
+
+    private func installAudioRouteListener() {
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            guard let self, let core = self.core else { return }
+            self.powerLog.info("Default audio output device changed; reloading audio output")
+            core.set("audio-device", "auto")
+            core.command(["ao-reload"])
+        }
+        if AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, DispatchQueue.main, listener) == noErr {
+            audioRouteListener = listener
+        }
     }
 
     // MARK: - Loading
