@@ -28,7 +28,7 @@ Velvet is not related to YouTube or Google.
 Do this command in Terminal:
 
 ```sh
-brew install --cask subhashhhhhh/velvet/velvet
+brew install --cask sayon999-d/velvet/velvet
 ```
 
 ### 1.2 Install from a download
@@ -36,7 +36,7 @@ brew install --cask subhashhhhhh/velvet/velvet
 1. Find the type of your Mac. Open the Apple menu › **About This Mac**.
    - If you see **Chip**, your Mac has Apple silicon.
    - If you see **Processor**, your Mac has an Intel processor.
-2. Go to the [latest release](https://github.com/subhashhhhhh/Velvet/releases/latest).
+2. Go to the [latest release](https://github.com/sayon999-d/Velvet/releases/latest).
 3. Download the disk image for your Mac:
    - Apple silicon: `Velvet-<version>-AppleSilicon.dmg`
    - Intel: `Velvet-<version>-Intel.dmg`
@@ -260,9 +260,19 @@ To open the settings, push Command-, (comma). The settings are in these categori
 - YouTube limits the download speed of each video link. On a slow connection, 4K HDR video can stop to load. Velvet then decreases the quality.
 - Intel Macs cannot decode AV1 in hardware. Most Intel Macs from 2017 or later can decode VP9 in hardware. Velvet selects a codec that your Mac can decode in hardware.
 
+## Changes in this fork
+
+- Display-sleep and screen saver prevention during active playback (`IOPMAssertion` + `ProcessInfo` activity, `stop-screensaver=yes`).
+- Auto-PiP on app deactivation and dynamic low-power scaling in PiP (`bilinear` + `video-sync=audio` in PiP, `spline36` + `video-sync=display-resample` in normal/full-screen mode).
+- Frame rate (`fps`) display in the quality selector menu and active control-bar badge.
+- Auto-hiding mouse cursor during active playback.
+- Seamless borderless sidebar and cleaner toggle button chrome.
+- Custom white-background red-triangle app icon.
+- Automated GitHub Actions releases and in-app updates from `sayon999-d/Velvet`.
+
 ## 8. Report a problem
 
-Open an [issue](https://github.com/subhashhhhhh/Velvet/issues/new). Include this information:
+Open an [issue](https://github.com/sayon999-d/Velvet/issues/new). Include this information:
 
 - The Velvet version (**Settings › About**).
 - The macOS version.
@@ -274,7 +284,7 @@ Open an [issue](https://github.com/subhashhhhhh/Velvet/issues/new). Include this
 You need Xcode 27, or Xcode 26 with xcodegen (`brew install xcodegen`).
 
 ```sh
-git clone https://github.com/subhashhhhhh/Velvet.git
+git clone https://github.com/sayon999-d/Velvet.git
 cd Velvet
 ./install.sh
 ```
@@ -289,6 +299,7 @@ For information about the source code, refer to [CLAUDE.md](CLAUDE.md).
 
 ## 10. Acknowledgements
 
+- Based on [subhashhhhhh/Velvet](https://github.com/subhashhhhhh/Velvet) (MIT).
 - [mpv](https://mpv.io), through [MPVKit](https://github.com/mpvkit/MPVKit), plays the video.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp), with [Deno](https://deno.com), finds the streams.
 - [SponsorBlock](https://sponsor.ajay.app) and [DeArrow](https://dearrow.ajay.app) supply segments, titles and thumbnails.

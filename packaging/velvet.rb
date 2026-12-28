@@ -1,16 +1,13 @@
-# Template for Casks/velvet.rb in subhashhhhhh/homebrew-velvet. scripts/release.sh
-# fills in version and sha256 in the tap's copy on each release.
+# Template for Casks/velvet.rb in sayon999-d/homebrew-velvet.
+# .github/workflows/release.yml updates version and sha256 on each release when HOMEBREW_TAP_TOKEN is set.
 cask "velvet" do
-  arch arm: "AppleSilicon", intel: "Intel"
-
   version "1.0"
-  sha256 arm:   "0000000000000000000000000000000000000000000000000000000000000000",
-         intel: "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
-  url "https://github.com/subhashhhhhh/Velvet/releases/download/v#{version}/Velvet-#{version}-#{arch}.dmg"
+  url "https://github.com/sayon999-d/Velvet/releases/download/v#{version}/Velvet-#{version}-AppleSilicon.dmg"
   name "Velvet"
   desc "Native, low-memory YouTube client"
-  homepage "https://github.com/subhashhhhhh/Velvet"
+  homepage "https://github.com/sayon999-d/Velvet"
 
   livecheck do
     url :url
@@ -19,6 +16,7 @@ cask "velvet" do
 
   auto_updates true
   depends_on macos: :sequoia
+  depends_on arch: :arm64
 
   app "Velvet.app"
 
@@ -26,6 +24,11 @@ cask "velvet" do
   postflight do
     system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{appdir}/Velvet.app"]
   end
+
+  caveats <<~EOS
+    If macOS still blocks Velvet from opening because it is unsigned, run:
+      xattr -cr /Applications/Velvet.app
+  EOS
 
   uninstall quit: "com.subhash.Velvet"
 

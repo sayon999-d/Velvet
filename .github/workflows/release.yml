@@ -1,0 +1,145 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine version
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${TAG#v}"
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Select Xcode project format
+        id: project
+        run: |
+          XCODE_MAJOR=$(xcodebuild -version | awk '/^Xcode/ { split($2, v, "."); print v[1] }')
+          echo "Detected Xcode $XCODE_MAJOR"
+          if [ "$XCODE_MAJOR" -lt 27 ]; then
+            brew install xcodegen
+            xcodegen generate --quiet
+            echo "file=Velvet-Xcode26.xcodeproj" >> "$GITHUB_OUTPUT"
+          else
+            echo "file=Velvet.xcodeproj" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Optional: import a consistent signing certificate so in-app updates pass
+      # macOS signature verification (see docs/signing.md).
+      # Add secrets: VELVET_SIGNING_CERT_P12 (base64 .p12) and VELVET_SIGNING_CERT_PASSWORD.
+      - name: Import signing certificate (optional)
+        id: signing
+        env:
+          CERT_P12: ${{ secrets.VELVET_SIGNING_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.VELVET_SIGNING_CERT_PASSWORD }}
+        run: |
+          if [ -n "$CERT_P12" ] && [ -n "$CERT_PASSWORD" ]; then
+            KEYCHAIN_PATH="$RUNNER_TEMP/velvet-signing.keychain-db"
+            KEYCHAIN_PASSWORD="$(uuidgen)"
+            echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/velvet.p12"
+            security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+            security import "$RUNNER_TEMP/velvet.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No signing secrets configured; building ad hoc."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Velvet (Release)
+        run: |
+          SIGNING_ARGS=()
+          if [ "${{ steps.signing.outputs.enabled }}" = "true" ]; then
+            SIGNING_ARGS=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Velvet Self-Signed" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none")
+          fi
+          xcodebuild -project "${{ steps.project.outputs.file }}" \
+            -scheme Velvet \
+            -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build_number }}" \
+            "${SIGNING_ARGS[@]}" \
+            build
+
+      - name: Package DMG and ZIP
+        run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release/Velvet.app"
+          VERSION="${{ steps.version.outputs.version }}"
+          DMG="Velvet-${VERSION}-AppleSilicon.dmg"
+          ZIP="Velvet-${VERSION}-AppleSilicon.zip"
+
+          mkdir -p "$RUNNER_TEMP/dmg-root"
+          ditto "$APP" "$RUNNER_TEMP/dmg-root/Velvet.app"
+          ln -s /Applications "$RUNNER_TEMP/dmg-root/Applications"
+
+          hdiutil create -volname "Velvet" \
+            -srcfolder "$RUNNER_TEMP/dmg-root" \
+            -ov -format UDZO \
+            "$DMG"
+
+          shasum -a 256 "$DMG" > "${DMG}.sha256"
+          DMG_SHA256="$(awk '{ print $1 }' "${DMG}.sha256")"
+
+          ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+
+          echo "DMG=$DMG" >> "$GITHUB_ENV"
+          echo "DMG_SHA256_FILE=${DMG}.sha256" >> "$GITHUB_ENV"
+          echo "DMG_SHA256=$DMG_SHA256" >> "$GITHUB_ENV"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            ${{ env.DMG }}
+            ${{ env.DMG_SHA256_FILE }}
+            ${{ env.ZIP }}
+
+      # Optional: automatically bump version and sha256 in sayon999-d/homebrew-velvet
+      # whenever HOMEBREW_TAP_TOKEN is configured in repository secrets.
+      - name: Update Homebrew tap (optional)
+        if: env.HOMEBREW_TAP_TOKEN != ''
+        env:
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          SHA="${{ env.DMG_SHA256 }}"
+          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/sayon999-d/homebrew-velvet.git" "$RUNNER_TEMP/homebrew-velvet"
+          cd "$RUNNER_TEMP/homebrew-velvet"
+          sed -i '' "s/version \".*\"/version \"${VERSION}\"/" Casks/velvet.rb
+          sed -i '' "s/sha256 \".*\"/sha256 \"${SHA}\"/" Casks/velvet.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Casks/velvet.rb
+          git commit -m "Update velvet to ${VERSION}" || exit 0
+          git push origin HEAD

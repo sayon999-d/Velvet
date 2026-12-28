@@ -20,7 +20,7 @@ nonisolated struct AvailableRelease: Sendable, Equatable {
 }
 
 nonisolated enum ReleaseFeed {
-    static let repository = "subhashhhhhh/Velvet"
+    static let repository = "sayon999-d/Velvet"
     static let repositoryURL = URL(string: "https://github.com/\(repository)")!
     static let releasesPage = URL(string: "https://github.com/\(repository)/releases")!
     static let newIssue = URL(string: "https://github.com/\(repository)/issues/new")!
