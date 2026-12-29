@@ -16,7 +16,8 @@ permissions:
 
 jobs:
   build-release:
-    runs-on: macos-latest
+    runs-on: macos-15
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -124,22 +125,3 @@ jobs:
             ${{ env.DMG }}
             ${{ env.DMG_SHA256_FILE }}
             ${{ env.ZIP }}
-
-      # Optional: automatically bump version and sha256 in sayon999-d/homebrew-velvet
-      # whenever HOMEBREW_TAP_TOKEN is configured in repository secrets.
-      - name: Update Homebrew tap (optional)
-        if: env.HOMEBREW_TAP_TOKEN != ''
-        env:
-          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          SHA="${{ env.DMG_SHA256 }}"
-          git clone "https://x-access-token:${HOMEBREW_TAP_TOKEN}@github.com/sayon999-d/homebrew-velvet.git" "$RUNNER_TEMP/homebrew-velvet"
-          cd "$RUNNER_TEMP/homebrew-velvet"
-          sed -i '' "s/version \".*\"/version \"${VERSION}\"/" Casks/velvet.rb
-          sed -i '' "s/sha256 \".*\"/sha256 \"${SHA}\"/" Casks/velvet.rb
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Casks/velvet.rb
-          git commit -m "Update velvet to ${VERSION}" || exit 0
-          git push origin HEAD

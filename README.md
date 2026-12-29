@@ -23,15 +23,7 @@ Velvet is not related to YouTube or Google.
 
 ## 1. Install
 
-### 1.1 Install with Homebrew
-
-Do this command in Terminal:
-
-```sh
-brew install --cask sayon999-d/velvet/velvet
-```
-
-### 1.2 Install from a download
+### 1.1 Install from a download
 
 1. Find the type of your Mac. Open the Apple menu › **About This Mac**.
    - If you see **Chip**, your Mac has Apple silicon.
@@ -55,15 +47,13 @@ To open the app, do one of these procedures:
   xattr -cr /Applications/Velvet.app
   ```
 
-NOTE: The Homebrew install does not need these procedures.
-
-### 1.3 Requirements
+### 1.2 Requirements
 
 - A Mac with Apple silicon or an Intel processor.
 - macOS 15 (Sequoia) or later.
 - An internet connection.
 
-### 1.4 First start
+### 1.3 First start
 
 On the first start, Velvet shows a welcome. The welcome has three steps:
 
