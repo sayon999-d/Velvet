@@ -279,6 +279,7 @@ private nonisolated final class MPVCore: @unchecked Sendable {
 
 /// Observable playback state + controls for one video surface.
 @Observable
+@MainActor
 final class MPVPlayer {
     let layer = MPVMetalLayer()
 

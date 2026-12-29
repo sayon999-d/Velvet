@@ -55,6 +55,7 @@ enum Route: Equatable {
 }
 
 /// App-wide state shared through the environment.
+@MainActor
 @Observable
 final class AppModel {
     let client = InnerTubeClient()

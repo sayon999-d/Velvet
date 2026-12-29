@@ -9,6 +9,7 @@ import OSLog
 ///
 /// Everything is resolved at runtime: if the framework or class ever disappears, `isAvailable`
 /// is false and the PiP UI simply doesn't show.
+@MainActor
 final class PictureInPicture: NSObject {
     /// Some form of PiP always exists: Velvet's floating window needs nothing from the system.
     static var isAvailable: Bool { true }

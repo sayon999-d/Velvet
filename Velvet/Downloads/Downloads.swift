@@ -42,6 +42,7 @@ nonisolated struct DownloadedVideo: Codable, Sendable, Identifiable, Hashable {
 }
 
 /// Downloads videos, one at a time, and keeps the list of downloaded ones.
+@MainActor
 @Observable
 final class Downloads {
     enum Progress: Equatable {

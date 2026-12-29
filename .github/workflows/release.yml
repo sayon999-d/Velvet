@@ -78,16 +78,20 @@ jobs:
 
       - name: Build Velvet (Release)
         run: |
-          SIGNING_ARGS=()
+          EXTRA_ARGS=()
+          XCODE_MAJOR=$(xcodebuild -version | awk '/^Xcode/ { split($2, v, "."); print v[1] }')
+          if [ "$XCODE_MAJOR" -lt 26 ]; then
+            EXTRA_ARGS+=(SWIFT_STRICT_CONCURRENCY=minimal)
+          fi
           if [ "${{ steps.signing.outputs.enabled }}" = "true" ]; then
-            SIGNING_ARGS=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Velvet Self-Signed" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none")
+            EXTRA_ARGS+=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Velvet Self-Signed" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none")
           fi
           xcodebuild -project "${{ steps.project.outputs.file }}" \
             -scheme Velvet \
             -configuration Release \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build_number }}" \
-            "${SIGNING_ARGS[@]}" \
+            "${EXTRA_ARGS[@]}" \
             build
 
       - name: Package DMG and ZIP

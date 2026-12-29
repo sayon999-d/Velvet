@@ -5,6 +5,7 @@ import SwiftUI
 ///
 /// Unlike the system PiP it opens instantly on any macOS version, and it has a real
 /// seek bar. It joins every Space and floats over other apps' fullscreen windows.
+@MainActor
 final class FloatingPiP: NSObject, NSWindowDelegate {
     private(set) var panel: FloatingPiPPanel?
     private weak var player: MPVPlayer?
@@ -182,6 +183,7 @@ final class FloatingPiP: NSObject, NSWindowDelegate {
 
 /// Borderless, non-activating floating panel that follows you across Spaces and sits over
 /// other apps' fullscreen windows. Clicking it never pulls Velvet forward.
+@MainActor
 final class FloatingPiPPanel: NSPanel {
     init(contentRect: NSRect) {
         super.init(contentRect: contentRect, styleMask: [.borderless, .nonactivatingPanel, .resizable],

@@ -9,6 +9,7 @@ nonisolated private let log = Logger(subsystem: "com.subhash.Velvet", category: 
 ///
 /// Only runs while a video is open: a 1 s check publishes pause, rate, duration and seek
 /// changes. The system extrapolates elapsed time between updates, so this stays cheap.
+@MainActor
 final class NowPlaying {
     private let current: () -> PlayerSession?
     @ObservationIgnored private var task: Task<Void, Never>?
