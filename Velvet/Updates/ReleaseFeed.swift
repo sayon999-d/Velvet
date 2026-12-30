@@ -66,17 +66,19 @@ nonisolated enum ReleaseFeed {
 
     /// The latest release, or nil when it has no zip for this Mac.
     @concurrent static func latest() async throws -> AvailableRelease? {
-        if testFeed == nil {
-            do {
-                let manifest = try JSONDecoder().decode(UpdateManifest.self, from: try await fetch(manifestURL))
+        do {
+            let data = try await fetch(testFeed ?? apiURL, api: true)
+            guard let release = try? JSONDecoder().decode(GitHubRelease.self, from: data) else { throw FeedError.unreadable }
+            return available(from: release)
+        } catch let apiError {
+            guard testFeed == nil else { throw apiError }
+            log.info("GitHub API unavailable (\(apiError.localizedDescription, privacy: .public)); trying manifest")
+            if let data = try? await fetch(manifestURL),
+               let manifest = try? JSONDecoder().decode(UpdateManifest.self, from: data) {
                 return available(from: manifest)
-            } catch {
-                log.info("Manifest unavailable (\(error.localizedDescription, privacy: .public)); asking GitHub's API")
             }
+            throw apiError
         }
-        let data = try await fetch(testFeed ?? apiURL, api: true)
-        guard let release = try? JSONDecoder().decode(GitHubRelease.self, from: data) else { throw FeedError.unreadable }
-        return available(from: release)
     }
 
     private static func fetch(_ url: URL, api: Bool = false) async throws -> Data {
