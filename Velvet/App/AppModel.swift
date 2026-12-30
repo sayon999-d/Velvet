@@ -732,10 +732,22 @@ final class AppModel {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             nonisolated(unsafe) let event = event
             let consumed = MainActor.assumeIsolated { () -> Bool in
-                guard let self, self.watching != nil, !self.playerFullscreen,
+                guard let self, event.window === self.mainWindow, !Self.isTyping(in: event.window) else { return false }
+                let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+                if flags == .command || flags == [.command, .numericPad] || flags == [.command, .function] || flags == [.command, .numericPad, .function] {
+                    if event.keyCode == 124 { // Command + Right Arrow -> Go Back
+                        guard self.canGoBack else { return false }
+                        self.goBack()
+                        return true
+                    } else if event.keyCode == 123 { // Command + Left Arrow -> Go Forward
+                        guard self.canGoForward else { return false }
+                        self.goForward()
+                        return true
+                    }
+                }
+                guard self.watching != nil, !self.playerFullscreen,
                       event.charactersIgnoringModifiers?.lowercased() == "i",
-                      event.modifierFlags.isDisjoint(with: [.command, .option, .control]),
-                      event.window === self.mainWindow, !Self.isTyping(in: event.window) else { return false }
+                      event.modifierFlags.isDisjoint(with: [.command, .option, .control]) else { return false }
                 // PiP's window animates in and out (~0.5 s); presses during that are swallowed
                 // so its open and close can't interleave.
                 guard Date() >= self.nextIKeyAllowed else { return true }

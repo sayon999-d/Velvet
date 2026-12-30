@@ -221,7 +221,8 @@ Velvet reads the clipboard only when it becomes the active app, and only when th
 | Key | Action |
 |---|---|
 | Command-K or Command-F | Search. |
-| Command-[ / Command-] | Go back / go forward. |
+| Command-[ / Command-→ | Go back. |
+| Command-] / Command-← | Go forward. |
 | Command-R | Refresh the page. |
 | Command-S | Collapse or expand the sidebar. |
 | Command-, (comma) | Open the settings. |
