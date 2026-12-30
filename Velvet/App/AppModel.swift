@@ -737,11 +737,11 @@ final class AppModel {
                 guard let self, event.window === self.mainWindow, !Self.isTyping(in: event.window) else { return false }
                 let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
                 if flags == .command || flags == [.command, .numericPad] || flags == [.command, .function] || flags == [.command, .numericPad, .function] {
-                    if event.keyCode == 124 { // Command + Right Arrow -> Go Back
+                    if event.keyCode == 123 { // Command + Left Arrow -> Go Back
                         guard self.canGoBack else { return false }
                         self.goBack()
                         return true
-                    } else if event.keyCode == 123 { // Command + Left Arrow -> Go Forward
+                    } else if event.keyCode == 124 { // Command + Right Arrow -> Go Forward
                         guard self.canGoForward else { return false }
                         self.goForward()
                         return true
