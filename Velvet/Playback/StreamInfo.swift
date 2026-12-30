@@ -233,6 +233,9 @@ extension StreamInfo {
             guard let start = c["start_time"].double, let title = c["title"].string else { return nil }
             return Chapter(start: start, end: c["end_time"].double, title: title)
         }
+        if chapters.isEmpty, let desc = json["description"].string {
+            chapters = Self.parseChapters(from: desc, duration: duration)
+        }
         expires = earliestExpiry.isFinite
             ? Date(timeIntervalSince1970: earliestExpiry)
             : Date().addingTimeInterval(isLive ? 30 * 60 : 5 * 60 * 60)
@@ -251,6 +254,36 @@ extension StreamInfo {
             if p.hasPrefix("low") { return 1 }
         }
         return 0
+    }
+
+    /// Fallback parser for `MM:SS` / `H:MM:SS` chapter lines in a video description.
+    nonisolated static func parseChapters(from description: String, duration: Double?) -> [Chapter] {
+        var parsed: [(start: Double, title: String)] = []
+        let pattern = #"^\s*(?:(\d+):)?(\d{1,2}):(\d{2})\s*[-–—:]?\s*(.+?)\s*$"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        for line in description.split(whereSeparator: \.isNewline) {
+            let text = String(line)
+            let range = NSRange(text.startIndex..., in: text)
+            guard let match = regex.firstMatch(in: text, range: range),
+                  let mRange = Range(match.range(at: 2), in: text),
+                  let sRange = Range(match.range(at: 3), in: text),
+                  let tRange = Range(match.range(at: 4), in: text),
+                  let minutes = Int(text[mRange]),
+                  let seconds = Int(text[sRange]),
+                  minutes < 60, seconds < 60 else { continue }
+            let hours = Range(match.range(at: 1), in: text).flatMap { Int(text[$0]) } ?? 0
+            let start = Double(hours * 3600 + minutes * 60 + seconds)
+            if let duration, duration > 0, start >= duration { continue }
+            let title = String(text[tRange]).trimmingCharacters(in: .whitespaces)
+            guard !title.isEmpty else { continue }
+            parsed.append((start, title))
+        }
+        guard parsed.count >= 2 else { return [] }
+        let sorted = parsed.sorted { $0.start < $1.start }
+        return sorted.enumerated().map { index, item in
+            let end = index + 1 < sorted.count ? sorted[index + 1].start : duration
+            return Chapter(start: item.start, end: end, title: item.title)
+        }
     }
 }
 

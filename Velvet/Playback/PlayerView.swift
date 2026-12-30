@@ -376,28 +376,84 @@ struct PlayerControls: View {
         .fixedSize()
     }
 
+    @State private var showChapters = false
+
     private func chapterMenu(current: Chapter) -> some View {
-        Menu {
-            ForEach(session.chapters) { c in
-                Button { player.seek(to: c.start) } label: {
-                    let text = "\(Self.format(c.start))  \(c.title)"
-                    if c == current { Label(text, systemImage: "checkmark") } else { Text(text) }
-                }
-            }
+        Button {
+            showChapters.toggle()
         } label: {
             HStack(spacing: 4) {
                 Text("·")
                 Text(current.title).lineLimit(1)
-                Image(systemName: "chevron.right").font(.caption2.weight(.bold))
+                Image(systemName: showChapters ? "chevron.down" : "chevron.right").font(.caption2.weight(.bold))
             }
             .font(.callout)
             .foregroundStyle(.white.opacity(0.85))
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
+        .buttonStyle(.plain)
         .frame(maxWidth: 280, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
         .help("Chapters")
+        .popover(isPresented: $showChapters, arrowEdge: .top) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("Chapters")
+                        .font(.headline)
+                    Spacer()
+                    Text("\(session.chapters.count)")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                Divider()
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 2) {
+                        ForEach(session.chapters) { c in
+                            let isCurrent = c == current
+                            Button {
+                                player.seek(to: c.start)
+                                showChapters = false
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Text(Self.format(c.start))
+                                        .font(.caption.monospacedDigit().weight(.medium))
+                                        .foregroundStyle(isCurrent ? Color.white : Color.accentColor)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(
+                                            isCurrent ? Color.accentColor : Color.accentColor.opacity(0.14),
+                                            in: RoundedRectangle(cornerRadius: 4)
+                                        )
+                                    Text(c.title)
+                                        .font(.callout)
+                                        .lineLimit(2)
+                                        .multilineTextAlignment(.leading)
+                                    Spacer(minLength: 4)
+                                    if isCurrent {
+                                        Image(systemName: "speaker.wave.2.fill")
+                                            .font(.caption2)
+                                            .foregroundStyle(Color.accentColor)
+                                    }
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(
+                                    isCurrent ? Color.accentColor.opacity(0.12) : Color.clear,
+                                    in: RoundedRectangle(cornerRadius: 6)
+                                )
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(6)
+                }
+            }
+            .frame(width: 300)
+            .frame(maxHeight: 360)
+        }
     }
 
     private var captionsMenu: some View {
