@@ -52,23 +52,24 @@ jobs:
             echo "file=Velvet.xcodeproj" >> "$GITHUB_OUTPUT"
           fi
 
-      # Optional: import a consistent signing certificate so in-app updates pass
-      # macOS signature verification (see docs/signing.md).
-      # Add secrets: VELVET_SIGNING_CERT_P12 (base64 .p12) and VELVET_SIGNING_CERT_PASSWORD.
-      - name: Import signing certificate (optional)
+      # Import our self-signed certificate so in-app updates pass macOS signature verification.
+      # Secrets: BUILD_CERTIFICATE_BASE64, P12_PASSWORD, KEYCHAIN_PASSWORD.
+      - name: Import signing certificate
         id: signing
         env:
-          CERT_P12: ${{ secrets.VELVET_SIGNING_CERT_P12 }}
-          CERT_PASSWORD: ${{ secrets.VELVET_SIGNING_CERT_PASSWORD }}
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: |
-          if [ -n "$CERT_P12" ] && [ -n "$CERT_PASSWORD" ]; then
-            KEYCHAIN_PATH="$RUNNER_TEMP/velvet-signing.keychain-db"
-            KEYCHAIN_PASSWORD="$(uuidgen)"
-            echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/velvet.p12"
+          if [ -n "$BUILD_CERTIFICATE_BASE64" ] && [ -n "$P12_PASSWORD" ] && [ -n "$KEYCHAIN_PASSWORD" ]; then
+            CERTIFICATE_PATH="$RUNNER_TEMP/velvet-signing.p12"
+            KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+            echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode -o "$CERTIFICATE_PATH"
             security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
             security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
             security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-            security import "$RUNNER_TEMP/velvet.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security import "$CERTIFICATE_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH" -T /usr/bin/codesign -T /usr/bin/security
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
             security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
@@ -93,6 +94,14 @@ jobs:
             CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build_number }}" \
             "${EXTRA_ARGS[@]}" \
             build
+
+      - name: Sign Velvet.app
+        if: steps.signing.outputs.enabled == 'true'
+        run: |
+          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release/Velvet.app"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          codesign --force --deep --timestamp=none --sign "Velvet Self-Signed" --keychain "$KEYCHAIN_PATH" "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
 
       - name: Package DMG and ZIP
         run: |
@@ -129,3 +138,9 @@ jobs:
             ${{ env.DMG }}
             ${{ env.DMG_SHA256_FILE }}
             ${{ env.ZIP }}
+
+      - name: Clean up signing keychain
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/velvet-signing.p12"
