@@ -154,7 +154,6 @@ private struct SettingsSidebar: View {
             }
         }
         .padding(.horizontal, 10)
-        .animation(.smooth(duration: 0.28), value: selection)
         .frame(width: 220)
         .frame(maxHeight: .infinity)
         .background(SidebarPanel())
