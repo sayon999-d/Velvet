@@ -399,7 +399,10 @@ final class PlayerSession: Identifiable {
     }
 
     private func play(_ info: StreamInfo, at time: Double, autoplay: Bool) async throws {
-        guard var selection = info.select(quality: quality, codec: prefs.codec, displayLimit: Self.displayHeightLimit()) else {
+        let applyBatteryCap = !qualityChosenByUser && prefs.batterySaverPlayback && PowerStateMonitor.isConstrained
+        let effectiveQuality: VideoQuality = if applyBatteryCap, (quality.maxHeight ?? .max) > 1080 { .p1080 } else { quality }
+        let maxFPS: Double? = applyBatteryCap ? 30 : nil
+        guard var selection = info.select(quality: effectiveQuality, codec: prefs.codec, displayLimit: Self.displayHeightLimit(), maxFPS: maxFPS) else {
             phase = .failed("No playable stream was found for this video.")
             return
         }

@@ -120,6 +120,7 @@ final class Preferences {
 
     // Playback
     var quality: VideoQuality { didSet { save(quality.rawValue, .quality) } }
+    var batterySaverPlayback: Bool { didSet { save(batterySaverPlayback, .batterySaverPlayback) } }
     var codec: VideoCodec { didSet { save(codec.rawValue, .codec) } }
     var defaultSpeed: Double { didSet { save(defaultSpeed, .defaultSpeed) } }
     var autoplay: Bool { didSet { save(autoplay, .autoplay) } }
@@ -207,6 +208,7 @@ final class Preferences {
         hideBreakingNews = get(.hideBreakingNews, false)
 
         quality = VideoQuality(rawValue: get(.quality, 1080)) ?? .p1080
+        batterySaverPlayback = get(.batterySaverPlayback, true)
         codec = VideoCodec(rawValue: get(.codec, "")) ?? .auto
         defaultSpeed = { let s = get(.defaultSpeed, 1.0); return s.isFinite && s > 0 ? s : 1.0 }()
         autoplay = get(.autoplay, true)
@@ -279,7 +281,7 @@ final class Preferences {
         startPage = fresh.startPage; appearance = fresh.appearance; searchSuggestions = fresh.searchSuggestions; searchHistoryFromMyActivity = fresh.searchHistoryFromMyActivity
         showShortsShelf = fresh.showShortsShelf; shortsAfterRows = fresh.shortsAfterRows
         videosPerRow = fresh.videosPerRow; videosPerRowSidebarHidden = fresh.videosPerRowSidebarHidden; hideWatched = fresh.hideWatched; hideMembersOnly = fresh.hideMembersOnly; hidePromotions = fresh.hidePromotions; hideBreakingNews = fresh.hideBreakingNews
-        quality = fresh.quality; codec = fresh.codec; defaultSpeed = fresh.defaultSpeed
+        quality = fresh.quality; batterySaverPlayback = fresh.batterySaverPlayback; codec = fresh.codec; defaultSpeed = fresh.defaultSpeed
         autoplay = fresh.autoplay; hardwareDecoding = fresh.hardwareDecoding
         bufferMB = fresh.bufferMB; prefetchOnHover = fresh.prefetchOnHover
         autoPictureInPicture = fresh.autoPictureInPicture; pipOnScroll = fresh.pipOnScroll
@@ -295,7 +297,7 @@ final class Preferences {
 
     private enum Key: CaseIterable {
         case startPage, appearance, searchSuggestions, searchHistoryFromMyActivity, showShortsShelf, shortsAfterRows, videosPerRow, videosPerRowSidebarHidden, hideWatched, hideMembersOnly, hidePromotions, hideBreakingNews
-        case quality, codec, defaultSpeed, autoplay, hardwareDecoding, bufferMB, prefetchOnHover, autoPictureInPicture, pipOnScroll, autoCaptions, pipOnNavigate, pipStyle, queueAutoAdvance
+        case quality, batterySaverPlayback, codec, defaultSpeed, autoplay, hardwareDecoding, bufferMB, prefetchOnHover, autoPictureInPicture, pipOnScroll, autoCaptions, pipOnNavigate, pipStyle, queueAutoAdvance
         case uploadAlerts, notificationCheckMinutes, theaterMode
         case audioDelayMs, showDislikes, hdr, splitStreams, hideAIChannels, hideAILikely, seriesTracking
         case sponsorBlockEnabled, sponsorActions, showSkipNotice, sponsorBlockServer

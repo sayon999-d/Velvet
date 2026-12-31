@@ -107,13 +107,16 @@ nonisolated struct StreamInfo: Sendable {
 
     /// Picks the streams to play for the given preferences. "Best Available" means the best
     /// your display can show: a 4K stream on a 2880×1800 screen is decoded and then mostly thrown away.
-    func select(quality: VideoQuality, codec: VideoCodec, displayLimit: Int? = nil) -> Selection? {
+    func select(quality: VideoQuality, codec: VideoCodec, displayLimit: Int? = nil, maxFPS: Double? = nil) -> Selection? {
         let maxHeight = quality.maxHeight ?? displayLimit ?? .max
 
         if isLive || !formats.contains(where: { $0.hasVideo && !$0.hasAudio && !$0.isHLS }) {
             // Live (and the rare HLS-only video): HLS variants carry audio and video together.
             let hls = formats.filter { $0.isHLS && $0.hasVideo }
-            let pick = hls.filter { ($0.tier ?? 0) <= maxHeight }.max(by: Self.byQuality)
+            let withinCap = hls.filter { ($0.tier ?? 0) <= maxHeight }
+            let fpsPool = maxFPS.map { cap in withinCap.filter { ($0.fps ?? 30) <= cap + 0.5 } } ?? withinCap
+            let candidate = fpsPool.isEmpty ? withinCap : fpsPool
+            let pick = candidate.max(by: Self.byQuality)
                 ?? hls.min(by: { ($0.tier ?? 0) < ($1.tier ?? 0) })
             if let pick { return Selection(video: pick, audio: nil) }
         }
@@ -123,7 +126,9 @@ nonisolated struct StreamInfo: Sendable {
         let withinCap = videoOnly.filter { ($0.tier ?? 0) <= maxHeight }
         // Nothing fits the cap: use the smallest tier above it, like the HLS path, not the largest.
         let smallest = videoOnly.map { $0.tier ?? 0 }.min()
-        let pool = withinCap.isEmpty ? videoOnly.filter { ($0.tier ?? 0) == smallest } : withinCap
+        let heightPool = withinCap.isEmpty ? videoOnly.filter { ($0.tier ?? 0) == smallest } : withinCap
+        let fpsPool = maxFPS.map { cap in heightPool.filter { ($0.fps ?? 30) <= cap + 0.5 } } ?? heightPool
+        let pool = fpsPool.isEmpty ? heightPool : fpsPool
         // Highest resolution first; among equals, the preferred codec; then fps, bitrate.
         let video = pool.max { a, b in
             if (a.tier ?? 0) != (b.tier ?? 0) { return (a.tier ?? 0) < (b.tier ?? 0) }

@@ -410,6 +410,9 @@ private struct PlaybackPane: View {
                 Toggle("Play HDR videos in HDR", isOn: $settings.hdr)
                 Text("On screens that can go brighter than normal white (most Mac screens since 2021, and HDR displays). Applies to videos opened after changing it.")
                     .font(.caption).foregroundStyle(.secondary)
+                Toggle("Cap auto quality at 1080p30 on battery", isOn: $settings.batterySaverPlayback)
+                Text("Limits automatically selected streams to 1080p30 when on battery power or Low Power Mode. Unlocks full quality when plugged in; manual quality picks still override this.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 Toggle("Start playing when a video opens", isOn: $settings.autoplay)
