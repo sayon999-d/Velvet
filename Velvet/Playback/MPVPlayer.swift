@@ -620,7 +620,10 @@ final class MPVPlayer {
         if let inlineSurface { host(in: inlineSurface) }
     }
 
+    private var isInPiP = false
+
     private func applyScalingProfile(lowPower: Bool) {
+        isInPiP = lowPower
         guard let core else { return }
         if lowPower {
             core.set("scale", "bilinear")
@@ -856,8 +859,9 @@ final class MPVPlayer {
         case ("time-pos", .double(let v)):
             playedSinceLoad = true
             onTimeChange?(v)
-            // mpv reports every frame; publishing ~4×/s keeps SwiftUI work negligible.
-            if abs(v - lastPublishedPosition) >= 0.25 || v < lastPublishedPosition {
+            // mpv reports every frame; publish ~4×/s normally, ~1×/s in PiP.
+            let minInterval = isInPiP ? 1.0 : 0.25
+            if abs(v - lastPublishedPosition) >= minInterval || v < lastPublishedPosition {
                 lastPublishedPosition = v
                 position = v
             }
