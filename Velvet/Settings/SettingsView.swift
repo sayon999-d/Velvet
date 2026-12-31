@@ -133,6 +133,7 @@ private struct SettingsSidebar: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .focusEffectDisabled()
             }
             ForEach(SettingsPane.allCases) { pane in
                 let selected = pane == selection
