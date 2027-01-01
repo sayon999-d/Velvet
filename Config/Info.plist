@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Merged with the generated Info.plist. velvet://open?url=<YouTube link> opens the link
-	     in Velvet (the bookmarklet in Settings › General uses it). Velvet does not claim
+	<!-- Merged with the generated Info.plist. viora://open?url=<YouTube link> (or legacy velvet://)
+	     opens the link in Viora (the bookmarklet in Settings › General uses it). Viora does not claim
 	     http or https, so it never becomes a browser choice. -->
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -12,6 +12,7 @@
 			<string>viora.link</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>viora</string>
 				<string>velvet</string>
 			</array>
 		</dict>

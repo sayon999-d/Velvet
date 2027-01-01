@@ -12,7 +12,7 @@ nonisolated enum YouTubeLink: Equatable, Sendable {
 
     init?(_ url: URL) {
         let scheme = url.scheme?.lowercased()
-        if scheme == "velvet" {
+        if scheme == "viora" || scheme == "velvet" {
             guard let link = Self(velvet: url) else { return nil }
             self = link
             return
@@ -71,14 +71,16 @@ nonisolated enum YouTubeLink: Equatable, Sendable {
         func query(_ name: String) -> String? { items.first { $0.name == name }?.value?.nilIfEmpty }
         switch url.host()?.lowercased() {
         case "open":
-            guard let inner = query("url").flatMap(URL.init(string:)), inner.scheme != "velvet",
+            guard let inner = query("url").flatMap(URL.init(string:)),
+                  inner.scheme != "viora", inner.scheme != "velvet",
                   let link = Self(inner) else { return nil }
             self = link
         case "watch":
             guard let id = query("v"), Self.isVideoID(id) else { return nil }
             self = .video(id: id, start: query("t").flatMap(Self.seconds))
         case "https", "http":
-            let rest = url.absoluteString.dropFirst("velvet://".count)
+            let prefix = url.scheme == "viora" ? "viora://" : "velvet://"
+            let rest = url.absoluteString.dropFirst(prefix.count)
             guard let inner = URL(string: "https://" + rest.drop { $0 != "/" }.drop { $0 == "/" }),
                   let link = Self(inner) else { return nil }
             self = link
@@ -92,7 +94,8 @@ nonisolated enum YouTubeLink: Equatable, Sendable {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.count < 2000, !trimmed.contains(where: \.isWhitespace) else { return nil }
         let withScheme = trimmed.contains("://") ? trimmed : "https://" + trimmed
-        guard let url = URL(string: withScheme), let link = Self(url), url.scheme != "velvet" else { return nil }
+        guard let url = URL(string: withScheme), let link = Self(url),
+              url.scheme != "viora", url.scheme != "velvet" else { return nil }
         self = link
     }
 
