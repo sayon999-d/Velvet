@@ -203,5 +203,6 @@ nonisolated struct SessionStore: Sendable {
     func clear() {
         keychain.delete()
         try? FileManager.default.removeItem(at: url)
+        try? FileManager.default.removeItem(at: legacyURL)
     }
 }

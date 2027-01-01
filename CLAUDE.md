@@ -99,7 +99,7 @@ Ask the user before each release. A release goes to all users.
 2. Write the release notes in `docs/releases/<version>.md` and commit them: what changed, for users. Do not write install instructions; the script adds them.
 3. Do `scripts/release.sh --publish`. It builds and signs the app for Apple silicon and for Intel, makes a DMG and a zip for each, creates the GitHub release, writes `updates/latest.json` (the in-app updater reads it) and updates the Homebrew cask.
 
-The release signature is the "Velvet Self-Signed" certificate in the login keychain. Installed copies accept only updates with this signature. Do not make a new certificate. Refer to `docs/signing.md`.
+The release signature is the "Viora Self-Signed" certificate in the login keychain. Installed copies accept only updates with this signature. Do not make a new certificate. Refer to `docs/signing.md`.
 
 ## 8. Tests
 
@@ -201,4 +201,4 @@ CAUTION: Do not call `YouTubeSession.save()`, `YouTubeSession.absorb(...)` or `W
 - On macOS 27, mpv's Core Audio output fails for planar audio formats (mpv#18384) and mpv falls back to AVFoundation, which plays mute, volume and speed changes 3–4 s late. Keep `audio-format=float` and `audio-channels=stereo` in `MPVPlayer`.
 - YouTube's suggestion service gives a web sign-in only a few past searches. The full search history comes from the Google My Activity page (`MyActivity.swift`), which is a web page, not an API. If it stops to work, the search box falls back to the suggestion service.
 - Posted key and mouse events from a test reach the app only when its window is frontmost. When the user's own Velvet is frontmost, they go to the wrong app (macOS beeps). Ask the user to test typing and clicks.
-- Do not keep the session in the keychain. Velvet is signed with a self-signed certificate (no Apple team ID), so macOS records each build's code hash in a keychain item's partition list: after every update, macOS asks for the login password before Velvet can read the item. The data-protection keychain needs a team ID. The session stays a 0600 file (`SessionStore`).
+- Session cookies are stored in the macOS Keychain under service `viora.session` (`SecureSessionStore`, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`, without `kSecUseDataProtectionKeychain`) with automatic one-time migration and zero-overwrite removal of legacy `session.json`. On sign-out, `SessionStore.clear()` deletes the Keychain item plus both current and legacy `session.json` files.
