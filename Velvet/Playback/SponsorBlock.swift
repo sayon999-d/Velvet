@@ -114,7 +114,7 @@ final class SponsorSkipper {
         switch actions(segment.category) {
         case .skip where !handled.contains(segment.id):
             handled.insert(segment.id)
-            Logger(subsystem: "com.subhash.Velvet", category: "Player")
+            Logger(subsystem: "viora", category: "Player")
                 .info("SponsorBlock: skipped \(segment.category.rawValue, privacy: .public) \(segment.start, privacy: .public)→\(segment.end, privacy: .public) at \(t, privacy: .public)")
             seek(segment.end)
             if showNotice { announce(segment) }

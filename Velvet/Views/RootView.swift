@@ -102,7 +102,7 @@ struct RootView: View {
             for window in NSApp.windows where window.identifier?.rawValue.contains("Settings") == true {
                 if let close = window.standardWindowButton(.closeButton), let frame = window.contentView?.frame {
                     let inWindow = close.convert(close.bounds, to: nil)
-                    Logger(subsystem: "com.subhash.Velvet", category: "Test").info("Test: settings window \(Int(frame.width))x\(Int(frame.height)), close button centre \(Int(frame.height - inWindow.midY))pt from the top")
+                    Logger(subsystem: "viora", category: "Test").info("Test: settings window \(Int(frame.width))x\(Int(frame.height)), close button centre \(Int(frame.height - inWindow.midY))pt from the top")
                 }
             }
         }
@@ -111,7 +111,7 @@ struct RootView: View {
         // logging each state. Installing replaces this test build and relaunches it.
         .task {
             guard UserDefaults.standard.bool(forKey: "VelvetUpdateTest") else { return }
-            let log = Logger(subsystem: "com.subhash.Velvet", category: "Test")
+            let log = Logger(subsystem: "viora", category: "Test")
             log.info("Test: update test, running \(AppVersion.current?.description ?? "?", privacy: .public), can install \(app.updates.canInstall)")
             try? await Task.sleep(for: .seconds(3))
             app.openSettings(.about)

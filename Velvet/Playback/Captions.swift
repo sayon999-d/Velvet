@@ -125,7 +125,7 @@ nonisolated enum CaptionError: LocalizedError, Equatable {
 /// Downloads a caption track, cleans it, and stores it as a local file for mpv.
 nonisolated enum CaptionLoader {
     static let directory: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        .appending(path: "com.subhash.Velvet/captions", directoryHint: .isDirectory)
+        .appending(path: "viora/captions", directoryHint: .isDirectory)
 
     static func localFile(for track: CaptionTrack, videoId: String) async throws -> URL {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

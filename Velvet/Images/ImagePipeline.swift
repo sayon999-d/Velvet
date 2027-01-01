@@ -15,12 +15,12 @@ actor ImagePipeline {
     private let session: URLSession
     private let cache = NSCache<NSString, CGImageBox>()
     private var inFlight: [String: Task<CGImage?, Never>] = [:]
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Images")
+    private let log = Logger(subsystem: "viora", category: "Images")
 
     init(memoryBudgetMB: Int = 48, diskBudgetMB: Int = 300) {
         let cfg = URLSessionConfiguration.default
         let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appending(path: "com.subhash.Velvet/images", directoryHint: .isDirectory)
+            .appending(path: "viora/images", directoryHint: .isDirectory)
         cfg.urlCache = URLCache(memoryCapacity: 0, diskCapacity: diskBudgetMB << 20, directory: dir)
         cfg.requestCachePolicy = .returnCacheDataElseLoad
         cfg.httpMaximumConnectionsPerHost = 6

@@ -14,7 +14,7 @@ final class LiveChatModel {
     @ObservationIgnored private var revealTask: Task<Void, Never>?
     @ObservationIgnored private var pending: [LiveChatMessage] = []
     @ObservationIgnored private var seen = Set<String>()
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "LiveChat")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "LiveChat")
     private static let limit = 150
 
     init(client: InnerTubeClient) { self.client = client }

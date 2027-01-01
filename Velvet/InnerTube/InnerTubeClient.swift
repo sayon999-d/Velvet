@@ -39,7 +39,7 @@ actor InnerTubeClient {
     private static let configLifetime: TimeInterval = 12 * 60 * 60
 
     private let session: URLSession
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "InnerTube")
+    private let log = Logger(subsystem: "viora", category: "InnerTube")
     private var config: Config?
     private var bootstrapTask: Task<Config, Error>?
     private var auth: (any InnerTubeAuthProvider)?

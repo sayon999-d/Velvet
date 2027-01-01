@@ -2,7 +2,7 @@ import AppKit
 import MediaPlayer
 import OSLog
 
-nonisolated private let log = Logger(subsystem: "com.subhash.Velvet", category: "NowPlaying")
+nonisolated private let log = Logger(subsystem: "viora", category: "NowPlaying")
 
 /// Publishes the current video to Control Center / the menu bar Now Playing widget and
 /// handles media keys (play/pause, ±10s, scrubbing) via MPRemoteCommandCenter.

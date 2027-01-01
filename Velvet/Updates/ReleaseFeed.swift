@@ -20,7 +20,7 @@ nonisolated struct AvailableRelease: Sendable, Equatable {
 }
 
 nonisolated enum ReleaseFeed {
-    static let repository = "sayon999-d/Velvet"
+    static let repository = "sayon999-d/viora"
     static let repositoryURL = URL(string: "https://github.com/\(repository)")!
     static let releasesPage = URL(string: "https://github.com/\(repository)/releases")!
     static let newIssue = URL(string: "https://github.com/\(repository)/issues/new")!
@@ -39,7 +39,7 @@ nonisolated enum ReleaseFeed {
         #endif
     }
 
-    private static let log = Logger(subsystem: "com.subhash.Velvet", category: "Updates")
+    private static let log = Logger(subsystem: "viora", category: "Updates")
 
     /// `VELVET_UPDATE_FEED` points the updater at a test feed (GitHub's release JSON). Whatever
     /// it serves still has to pass the signature check before it is installed.

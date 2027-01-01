@@ -58,7 +58,7 @@ final class Downloads {
 
     nonisolated static let root: URL = FileManager.default
         .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appending(path: "com.subhash.Velvet/Downloads", directoryHint: .isDirectory)
+        .appending(path: "viora/Downloads", directoryHint: .isDirectory)
 
     @ObservationIgnored private let resolver: StreamResolver
     @ObservationIgnored private let prefs: Preferences
@@ -66,7 +66,7 @@ final class Downloads {
     /// The videos of unfinished downloads (for their titles, and to retry).
     @ObservationIgnored private var started: [String: Video] = [:]
     @ObservationIgnored private var running: (id: String, task: Task<Void, Never>)?
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Downloads")
+    private let log = Logger(subsystem: "viora", category: "Downloads")
 
     init(resolver: StreamResolver, preferences: Preferences) {
         self.resolver = resolver

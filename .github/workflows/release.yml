@@ -77,57 +77,68 @@ jobs:
             echo "enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build Velvet (Release)
+      - name: Build, sign, and package (Apple Silicon & Intel)
         run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          PROJECT="${{ steps.project.outputs.file }}"
+          BUILD_NUMBER="${{ steps.version.outputs.build_number }}"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          SIGNING_ENABLED="${{ steps.signing.outputs.enabled }}"
+
           EXTRA_ARGS=()
           XCODE_MAJOR=$(xcodebuild -version | awk '/^Xcode/ { split($2, v, "."); print v[1] }')
           if [ "$XCODE_MAJOR" -lt 26 ]; then
             EXTRA_ARGS+=(SWIFT_STRICT_CONCURRENCY=minimal)
           fi
-          if [ "${{ steps.signing.outputs.enabled }}" = "true" ]; then
+          if [ "$SIGNING_ENABLED" = "true" ]; then
             EXTRA_ARGS+=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Velvet Self-Signed" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none")
           fi
-          xcodebuild -project "${{ steps.project.outputs.file }}" \
-            -scheme Velvet \
-            -configuration Release \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CURRENT_PROJECT_VERSION="${{ steps.version.outputs.build_number }}" \
-            "${EXTRA_ARGS[@]}" \
-            build
 
-      - name: Sign Velvet.app
-        if: steps.signing.outputs.enabled == 'true'
-        run: |
-          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release/Velvet.app"
-          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
-          codesign --force --deep --timestamp=none --sign "Velvet Self-Signed" --keychain "$KEYCHAIN_PATH" "$APP"
-          codesign --verify --deep --strict --verbose=2 "$APP"
+          for PAIR in "arm64:AppleSilicon" "x86_64:Intel"; do
+            ARCH="${PAIR%%:*}"
+            LABEL="${PAIR##*:}"
+            DERIVED="$RUNNER_TEMP/DerivedData-${LABEL}"
+            APP="$DERIVED/Build/Products/Release/Velvet.app"
+            DMG="Velvet-${VERSION}-${LABEL}.dmg"
+            ZIP="Velvet-${VERSION}-${LABEL}.zip"
+            DMG_ROOT="$RUNNER_TEMP/dmg-root-${LABEL}"
 
-      - name: Package DMG and ZIP
-        run: |
-          APP="$RUNNER_TEMP/DerivedData/Build/Products/Release/Velvet.app"
-          VERSION="${{ steps.version.outputs.version }}"
-          DMG="Velvet-${VERSION}-AppleSilicon.dmg"
-          ZIP="Velvet-${VERSION}-AppleSilicon.zip"
+            echo "=== Building ${LABEL} (${ARCH}) ==="
+            xcodebuild -project "$PROJECT" \
+              -scheme Velvet \
+              -configuration Release \
+              -derivedDataPath "$DERIVED" \
+              ARCHS="$ARCH" \
+              ONLY_ACTIVE_ARCH=NO \
+              CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+              "${EXTRA_ARGS[@]}" \
+              build
 
-          mkdir -p "$RUNNER_TEMP/dmg-root"
-          ditto "$APP" "$RUNNER_TEMP/dmg-root/Velvet.app"
-          ln -s /Applications "$RUNNER_TEMP/dmg-root/Applications"
+            if [ "$SIGNING_ENABLED" = "true" ]; then
+              codesign --force --deep --timestamp=none --sign "Velvet Self-Signed" --keychain "$KEYCHAIN_PATH" "$APP"
+              codesign --verify --deep --strict --verbose=2 "$APP"
+            fi
 
-          hdiutil create -volname "Velvet" \
-            -srcfolder "$RUNNER_TEMP/dmg-root" \
-            -ov -format UDZO \
-            "$DMG"
+            rm -rf "$DMG_ROOT"
+            mkdir -p "$DMG_ROOT"
+            ditto "$APP" "$DMG_ROOT/Velvet.app"
+            ln -s /Applications "$DMG_ROOT/Applications"
 
-          shasum -a 256 "$DMG" > "${DMG}.sha256"
-          DMG_SHA256="$(awk '{ print $1 }' "${DMG}.sha256")"
+            hdiutil create -volname "Velvet" \
+              -srcfolder "$DMG_ROOT" \
+              -ov -format UDZO \
+              "$DMG"
 
-          ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+            shasum -a 256 "$DMG" > "${DMG}.sha256"
+            ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
-          echo "DMG=$DMG" >> "$GITHUB_ENV"
-          echo "DMG_SHA256_FILE=${DMG}.sha256" >> "$GITHUB_ENV"
-          echo "DMG_SHA256=$DMG_SHA256" >> "$GITHUB_ENV"
-          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+            ZIP_SIZE="$(stat -f%z "$ZIP")"
+            ZIP_SHA256="$(shasum -a 256 "$ZIP" | awk '{ print $1 }')"
+
+            echo "ZIP_NAME_${LABEL}=$ZIP" >> "$GITHUB_ENV"
+            echo "ZIP_SIZE_${LABEL}=$ZIP_SIZE" >> "$GITHUB_ENV"
+            echo "ZIP_SHA256_${LABEL}=$ZIP_SHA256" >> "$GITHUB_ENV"
+          done
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -135,9 +146,48 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           generate_release_notes: true
           files: |
-            ${{ env.DMG }}
-            ${{ env.DMG_SHA256_FILE }}
-            ${{ env.ZIP }}
+            Velvet-${{ steps.version.outputs.version }}-AppleSilicon.dmg
+            Velvet-${{ steps.version.outputs.version }}-AppleSilicon.dmg.sha256
+            Velvet-${{ steps.version.outputs.version }}-AppleSilicon.zip
+            Velvet-${{ steps.version.outputs.version }}-Intel.dmg
+            Velvet-${{ steps.version.outputs.version }}-Intel.dmg.sha256
+            Velvet-${{ steps.version.outputs.version }}-Intel.zip
+
+      - name: Update fallback manifest (updates/latest.json)
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          manifest = {
+              "version": os.environ["VERSION"],
+              "tag": os.environ["TAG"],
+              "notes": f"Velvet {os.environ['VERSION']}\n\nhttps://github.com/sayon999-d/viora/releases/tag/{os.environ['TAG']}",
+              "archives": {
+                  "AppleSilicon": {
+                      "name": os.environ["ZIP_NAME_AppleSilicon"],
+                      "size": int(os.environ["ZIP_SIZE_AppleSilicon"]),
+                      "sha256": os.environ["ZIP_SHA256_AppleSilicon"],
+                  },
+                  "Intel": {
+                      "name": os.environ["ZIP_NAME_Intel"],
+                      "size": int(os.environ["ZIP_SIZE_Intel"]),
+                      "sha256": os.environ["ZIP_SHA256_Intel"],
+                  },
+              },
+          }
+          os.makedirs("updates", exist_ok=True)
+          with open("updates/latest.json", "w") as f:
+              json.dump(manifest, f, indent=2)
+              f.write("\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git add updates/latest.json
+          git diff --cached --quiet || (git commit -m "Update updates/latest.json to ${VERSION} [skip ci]" && git push origin main)
 
       - name: Clean up signing keychain
         if: always()

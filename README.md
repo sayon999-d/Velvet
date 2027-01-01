@@ -4,7 +4,7 @@
   <img src="docs/icon.png" width="128" height="128" alt="Velvet icon">
 </p>
 
-<h1 align="center">Velvet</h1>
+<h1 align="center">viora</h1>
 
 <p align="center">
   A YouTube client for macOS that uses little memory.<br>
@@ -28,7 +28,7 @@ Velvet is not related to YouTube or Google.
 1. Find the type of your Mac. Open the Apple menu › **About This Mac**.
    - If you see **Chip**, your Mac has Apple silicon.
    - If you see **Processor**, your Mac has an Intel processor.
-2. Go to the [latest release](https://github.com/sayon999-d/Velvet/releases/latest).
+2. Go to the [latest release](https://github.com/sayon999-d/viora/releases/latest).
 3. Download the disk image for your Mac:
    - Apple silicon: `Velvet-<version>-AppleSilicon.dmg`
    - Intel: `Velvet-<version>-Intel.dmg`
@@ -87,7 +87,7 @@ To sign in:
 1. Click **Sign In** at the right side of the top bar.
 2. Sign in to your Google account in the window that opens.
 
-Velvet keeps your session cookies in a file in `~/Library/Application Support/com.subhash.Velvet`. The file is not encrypted. Its permissions let only your macOS user account read it, but other apps that run as your user can read it, and backups include it. Velvet sends the cookies only to YouTube and Google. To remove them, sign out.
+Velvet keeps your session cookies encrypted in the macOS Keychain (`ThisDeviceOnly`). They are not synced to iCloud Keychain or included in unencrypted backups. Velvet sends the cookies only to YouTube and Google. To remove them, sign out.
 
 Velvet does not collect data about you. It has no analytics and no telemetry.
 
@@ -140,7 +140,7 @@ You can disable each service in the settings, except YouTube, Google and GitHub.
 - Click **Download** on a video's page, or right-click a video and select **Download**. Velvet downloads it at your preferred quality.
 - The **Downloads** page in the sidebar shows your downloads. You can play them without an internet connection.
 - Downloads play only in Velvet. Velvet keeps the video and the audio as two files, as YouTube sends them.
-- Downloads are in `~/Library/Application Support/com.subhash.Velvet/Downloads`. To remove them, use the Downloads page or **Settings › Playback**.
+- Downloads are in `~/Library/Application Support/viora/Downloads`. To remove them, use the Downloads page or **Settings › Playback**.
 - YouTube's terms of service do not permit downloads outside YouTube's own apps. You are responsible for how you use this feature. You can turn it off in **Settings › Playback**.
 
 ### 4.4 Queue and playlists
@@ -261,11 +261,11 @@ To open the settings, push Command-, (comma). The settings are in these categori
 - Auto-hiding mouse cursor during active playback.
 - Seamless borderless sidebar and cleaner toggle button chrome.
 - Custom white-background red-triangle app icon.
-- Automated GitHub Actions releases and in-app updates from `sayon999-d/Velvet`.
+- Automated GitHub Actions releases and in-app updates from `sayon999-d/viora`.
 
 ## 8. Report a problem
 
-Open an [issue](https://github.com/sayon999-d/Velvet/issues/new). Include this information:
+Open an [issue](https://github.com/sayon999-d/viora/issues/new). Include this information:
 
 - The Velvet version (**Settings › About**).
 - The macOS version.
@@ -277,7 +277,7 @@ Open an [issue](https://github.com/sayon999-d/Velvet/issues/new). Include this i
 You need Xcode 27, or Xcode 26 with xcodegen (`brew install xcodegen`).
 
 ```sh
-git clone https://github.com/sayon999-d/Velvet.git
+git clone https://github.com/sayon999-d/viora.git
 cd Velvet
 ./install.sh
 ```

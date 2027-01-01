@@ -11,7 +11,7 @@ final class SystemNotifications: NSObject, UNUserNotificationCenterDelegate {
     var onOpenUpdate: (() -> Void)?
 
     private let center = UNUserNotificationCenter.current()
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Inbox")
+    private let log = Logger(subsystem: "viora", category: "Inbox")
 
     override init() {
         super.init()

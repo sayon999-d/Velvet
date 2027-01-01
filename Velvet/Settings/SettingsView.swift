@@ -434,6 +434,7 @@ private struct PlaybackPane: View {
                 }
                 .onChange(of: settings.audioDelayMs) { _, ms in app.activePlayer?.setAudioDelay(milliseconds: ms) }
                 Toggle("Play the next video in the queue when one ends", isOn: $settings.queueAutoAdvance)
+                Toggle("Auto-play related videos at end of queue", isOn: $settings.autoplayRelated)
                 Toggle("Theater mode (T)", isOn: $settings.theaterMode)
                 Picker("Default speed", selection: $settings.defaultSpeed) {
                     ForEach([0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0], id: \.self) {

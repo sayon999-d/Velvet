@@ -12,7 +12,7 @@ final class WatchTracker {
     private let videoId: String
     private let client: InnerTubeClient
     private let session: YouTubeSession
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Tracking")
+    private let log = Logger(subsystem: "viora", category: "Tracking")
     private let http: URLSession
 
     private var playbackURL: URL?

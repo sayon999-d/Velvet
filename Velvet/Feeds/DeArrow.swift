@@ -34,7 +34,7 @@ actor DeArrowService {
     private var prefixes: [String: [String: VideoData]] = [:]
     private var prefixOrder: [String] = []
     private var inFlight: [String: Task<[String: VideoData], Never>] = [:]
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "DeArrow")
+    private let log = Logger(subsystem: "viora", category: "DeArrow")
     private static let prefixLimit = 400
     private static let api = "https://sponsor.ajay.app"
     static let thumbnailHost = "https://dearrow-thumb.ajay.app"

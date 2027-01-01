@@ -21,7 +21,7 @@ final class InboxModel {
     @ObservationIgnored private let prefs: Preferences
     @ObservationIgnored private let alerts: SystemNotifications
     @ObservationIgnored private var pollTask: Task<Void, Never>?
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "Inbox")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "Inbox")
 
     /// Newest notification you've seen in Velvet's inbox / been alerted about. Notification
     /// ids are increasing numbers (microsecond timestamps), so "newer" is a numeric compare.

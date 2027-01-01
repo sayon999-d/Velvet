@@ -30,7 +30,7 @@ final class PlayerSession: Identifiable {
     @ObservationIgnored private let resolver: StreamResolver
     @ObservationIgnored private let prefs: Preferences
     @ObservationIgnored private var loadTask: Task<Void, Never>?
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "Player")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "Player")
 
     init(video: Video, resolver: StreamResolver, preferences: Preferences, client: InnerTubeClient,
          session: YouTubeSession?, progress: WatchProgressStore, isSignedIn: @escaping () -> Bool) {

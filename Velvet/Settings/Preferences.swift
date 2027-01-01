@@ -133,6 +133,7 @@ final class Preferences {
     var pipStyle: PiPStyle { didSet { save(pipStyle.rawValue, .pipStyle) } }
     var autoCaptions: Bool { didSet { save(autoCaptions, .autoCaptions) } }
     var queueAutoAdvance: Bool { didSet { save(queueAutoAdvance, .queueAutoAdvance) } }
+    var autoplayRelated: Bool { didSet { save(autoplayRelated, .autoplayRelated) } }
     /// The watch page's player spans the page (T). Remembered, like YouTube's.
     var theaterMode: Bool { didSet { save(theaterMode, .theaterMode) } }
     /// Delays the audio (milliseconds; negative plays it earlier), to match laggy Bluetooth audio.
@@ -221,6 +222,7 @@ final class Preferences {
         pipStyle = PiPStyle(rawValue: get(.pipStyle, "")) ?? .floating
         autoCaptions = get(.autoCaptions, false)
         queueAutoAdvance = get(.queueAutoAdvance, true)
+        autoplayRelated = get(.autoplayRelated, true)
         theaterMode = get(.theaterMode, false)
         audioDelayMs = min(max(get(.audioDelayMs, 0), -500), 1000)
         showDislikes = get(.showDislikes, true)
@@ -285,7 +287,7 @@ final class Preferences {
         autoplay = fresh.autoplay; hardwareDecoding = fresh.hardwareDecoding
         bufferMB = fresh.bufferMB; prefetchOnHover = fresh.prefetchOnHover
         autoPictureInPicture = fresh.autoPictureInPicture; pipOnScroll = fresh.pipOnScroll
-        autoCaptions = fresh.autoCaptions; queueAutoAdvance = fresh.queueAutoAdvance; theaterMode = fresh.theaterMode; audioDelayMs = fresh.audioDelayMs; showDislikes = fresh.showDislikes; hdr = fresh.hdr; splitStreams = fresh.splitStreams; hideAIChannels = fresh.hideAIChannels; hideAILikely = fresh.hideAILikely; seriesTracking = fresh.seriesTracking; uploadAlerts = fresh.uploadAlerts; notificationCheckMinutes = fresh.notificationCheckMinutes; pipOnNavigate = fresh.pipOnNavigate; pipStyle = fresh.pipStyle
+        autoCaptions = fresh.autoCaptions; queueAutoAdvance = fresh.queueAutoAdvance; autoplayRelated = fresh.autoplayRelated; theaterMode = fresh.theaterMode; audioDelayMs = fresh.audioDelayMs; showDislikes = fresh.showDislikes; hdr = fresh.hdr; splitStreams = fresh.splitStreams; hideAIChannels = fresh.hideAIChannels; hideAILikely = fresh.hideAILikely; seriesTracking = fresh.seriesTracking; uploadAlerts = fresh.uploadAlerts; notificationCheckMinutes = fresh.notificationCheckMinutes; pipOnNavigate = fresh.pipOnNavigate; pipStyle = fresh.pipStyle
         sponsorBlockEnabled = fresh.sponsorBlockEnabled; sponsorActions = fresh.sponsorActions
         showSkipNotice = fresh.showSkipNotice; sponsorBlockServer = fresh.sponsorBlockServer
         deArrowTitles = fresh.deArrowTitles; deArrowThumbnails = fresh.deArrowThumbnails
@@ -297,7 +299,7 @@ final class Preferences {
 
     private enum Key: CaseIterable {
         case startPage, appearance, searchSuggestions, searchHistoryFromMyActivity, showShortsShelf, shortsAfterRows, videosPerRow, videosPerRowSidebarHidden, hideWatched, hideMembersOnly, hidePromotions, hideBreakingNews
-        case quality, batterySaverPlayback, codec, defaultSpeed, autoplay, hardwareDecoding, bufferMB, prefetchOnHover, autoPictureInPicture, pipOnScroll, autoCaptions, pipOnNavigate, pipStyle, queueAutoAdvance
+        case quality, batterySaverPlayback, codec, defaultSpeed, autoplay, hardwareDecoding, bufferMB, prefetchOnHover, autoPictureInPicture, pipOnScroll, autoCaptions, pipOnNavigate, pipStyle, queueAutoAdvance, autoplayRelated
         case uploadAlerts, notificationCheckMinutes, theaterMode
         case audioDelayMs, showDislikes, hdr, splitStreams, hideAIChannels, hideAILikely, seriesTracking
         case sponsorBlockEnabled, sponsorActions, showSkipNotice, sponsorBlockServer

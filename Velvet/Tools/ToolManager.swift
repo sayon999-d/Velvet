@@ -120,12 +120,12 @@ final class ToolManager {
         #endif
         return FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: "com.subhash.Velvet/tools", directoryHint: .isDirectory)
+            .appending(path: "viora/tools", directoryHint: .isDirectory)
     }()
 
     private var manifest: [Tool: InstalledTool] = [:]
     private var installs: [Tool: Task<URL, Error>] = [:]
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Tools")
+    private let log = Logger(subsystem: "viora", category: "Tools")
     private static let lastCheckKey = "tools.lastUpdateCheck"
     private static let checkInterval: TimeInterval = 24 * 60 * 60
 
@@ -297,7 +297,7 @@ final class ToolManager {
             do {
                 return try await body()
             } catch let error where attempt < delays.count && isTransient(error) {
-                Logger(subsystem: "com.subhash.Velvet", category: "Tools")
+                Logger(subsystem: "viora", category: "Tools")
                     .info("\(what, privacy: .public) failed (\(error.localizedDescription, privacy: .public)); retrying")
                 try await Task.sleep(for: delays[attempt])
             }

@@ -19,7 +19,7 @@ final class ScrollPerfTest: NSObject {
     /// `-VelvetScrollFrames` refreshes each way (default 120) and `-VelvetScrollStep` points per refresh (default 14).
     private let perLeg = UserDefaults.standard.integer(forKey: "VelvetScrollFrames") > 0 ? UserDefaults.standard.integer(forKey: "VelvetScrollFrames") : 120
     private let stepPoints = UserDefaults.standard.integer(forKey: "VelvetScrollStep") > 0 ? Int32(UserDefaults.standard.integer(forKey: "VelvetScrollStep")) : 14
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Test")
+    private let log = Logger(subsystem: "viora", category: "Test")
 
     private init(scrollView: NSScrollView, label: String) {
         self.scrollView = scrollView
@@ -91,7 +91,7 @@ final class FrameMonitor: NSObject {
     private var link: CADisplayLink?
     private var stamps: [CFTimeInterval] = []
     private var frameDuration: CFTimeInterval = 1 / 60
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Test")
+    private let log = Logger(subsystem: "viora", category: "Test")
 
     static func start(in window: NSWindow) {
         guard shared == nil, let view = window.contentView else { return }

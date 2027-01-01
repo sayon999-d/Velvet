@@ -21,7 +21,7 @@ final class ChannelTabContent {
     let query: String?
     @ObservationIgnored private let channelId: String
     @ObservationIgnored private let client: InnerTubeClient
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "Channel")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "Channel")
 
     /// The channel page's search tab, as youtube.com requests it.
     static let searchParams = "EgZzZWFyY2jyBgQKAloA"

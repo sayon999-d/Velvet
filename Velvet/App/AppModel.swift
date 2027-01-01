@@ -164,60 +164,50 @@ final class AppModel {
         return .destination(d, playlist: d == .playlists ? openPlaylist : nil)
     }
 
+    let navigation = NavigationCoordinator()
+    let playback = PlaybackCoordinator()
+
     /// Call before a navigation you made: where you were becomes a Back step.
     func recordNavigation() {
-        guard !applyingHistory else { return }
-        let here = currentRoute
-        if backStack.last != here { backStack.append(here) }
-        if backStack.count > 50 { backStack.removeFirst() }
-        forwardStack.removeAll()
-        historyRevision += 1
+        navigation.record(currentRoute: currentRoute)
     }
 
     var canGoBack: Bool {
-        _ = historyRevision
-        let here = currentRoute
-        return shortsOverlay != nil || backStack.contains { $0 != here }
+        navigation.canGoBack(currentRoute: currentRoute, hasShortsOverlay: shortsOverlay != nil)
     }
 
-    var canGoForward: Bool { shortsOverlay == nil && !forwardStack.isEmpty }
+    var canGoForward: Bool {
+        navigation.canGoForward(hasShortsOverlay: shortsOverlay != nil)
+    }
 
     func goBack() {
         // Shorts opened over a page close back to it (and resume a video they paused).
         if shortsOverlay != nil { backFromShorts(); return }
-        let here = currentRoute
-        while let route = backStack.popLast() {
-            guard route != here else { continue }
-            forwardStack.append(here)
-            historyRevision += 1
+        if let route = navigation.popBack(currentRoute: currentRoute) {
             apply(route)
-            return
         }
-        historyRevision += 1
     }
 
     func goForward() {
-        guard shortsOverlay == nil, let route = forwardStack.popLast() else { return }
-        backStack.append(currentRoute)
-        historyRevision += 1
+        guard shortsOverlay == nil, let route = navigation.popForward(currentRoute: currentRoute) else { return }
         apply(route)
     }
 
     private func apply(_ route: Route) {
-        applyingHistory = true
-        defer { applyingHistory = false }
-        switch route {
-        case let .destination(d, playlist):
-            navigate(to: d)
-            openPlaylist = playlist
-            searchText = ""
-        case let .search(query):
-            searchText = query
-            submitSearch()
-        case let .channel(id):
-            openChannel(id)
-        case let .video(video):
-            open(video)
+        navigation.withApplyingHistory {
+            switch route {
+            case let .destination(d, playlist):
+                navigate(to: d)
+                openPlaylist = playlist
+                searchText = ""
+            case let .search(query):
+                searchText = query
+                submitSearch()
+            case let .channel(id):
+                openChannel(id)
+            case let .video(video):
+                open(video)
+            }
         }
     }
 
@@ -1219,7 +1209,7 @@ final class AppModel {
         // `-VelvetRefreshTest YES`: refreshes Home three times from 8 s and logs how much changed.
         if UserDefaults.standard.bool(forKey: "VelvetRefreshTest") {
             Task {
-                let test = Logger(subsystem: "com.subhash.Velvet", category: "Test")
+                let test = Logger(subsystem: "viora", category: "Test")
                 try? await Task.sleep(for: .seconds(8))
                 for n in 1...3 {
                     guard let feed = homeFeed else { return }
@@ -1674,7 +1664,7 @@ final class AppModel {
             // quality changes to 1080p (12 s) and back (20 s), then a seek (30 s) and a pause (38–40 s).
             if UserDefaults.standard.bool(forKey: "VelvetAudioTest") {
                 Task {
-                    let test = Logger(subsystem: "com.subhash.Velvet", category: "Test")
+                    let test = Logger(subsystem: "viora", category: "Test")
                     for second in 0..<50 {
                         try? await Task.sleep(for: .seconds(1))
                         guard let session = watching else { continue }
@@ -1836,5 +1826,5 @@ final class AppModel {
         }
     }
 
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "App")
+    private let log = Logger(subsystem: "viora", category: "App")
 }

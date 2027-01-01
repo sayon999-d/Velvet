@@ -89,7 +89,7 @@ private struct SignInWebView: NSViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate {
         var parent: SignInWebView
         private var captured = false
-        private let log = Logger(subsystem: "com.subhash.Velvet", category: "SignIn")
+        private let log = Logger(subsystem: "viora", category: "SignIn")
 
         init(_ parent: SignInWebView) { self.parent = parent }
 

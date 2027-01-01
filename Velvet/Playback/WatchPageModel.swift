@@ -43,7 +43,7 @@ final class WatchPageModel {
     @ObservationIgnored private var relatedToken: String?
     @ObservationIgnored private var commentsToken: String?
     @ObservationIgnored private var replyTokens: [String: String] = [:]
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "Watch")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "Watch")
 
     init(videoId: String, client: InnerTubeClient, isSignedIn: @escaping () -> Bool) {
         self.videoId = videoId

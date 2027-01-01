@@ -88,7 +88,7 @@ final class SeriesTracker {
 
     @ObservationIgnored private let client: InnerTubeClient
     @ObservationIgnored private let url: URL
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "Series")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "Series")
     private static let limit = 100
 
     init(client: InnerTubeClient) {

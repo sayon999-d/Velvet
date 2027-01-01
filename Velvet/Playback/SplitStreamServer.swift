@@ -23,11 +23,11 @@ nonisolated final class SplitStreamServer: @unchecked Sendable {
         let contentType: String
     }
 
-    private let queue = DispatchQueue(label: "com.subhash.Velvet.split-stream")
+    private let queue = DispatchQueue(label: "viora.split-stream")
     private var listener: NWListener?
     private var port: UInt16?
     private var streams: [String: Stream] = [:]
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "SplitStream")
+    private let log = Logger(subsystem: "viora", category: "SplitStream")
     private let session: URLSession = {
         let cfg = URLSessionConfiguration.ephemeral
         cfg.httpShouldSetCookies = false
@@ -73,7 +73,7 @@ nonisolated final class SplitStreamServer: @unchecked Sendable {
                     self.queue.async { self.accept(connection) }
                 }
                 // Its own queue: we wait for it to be ready while holding `queue`.
-                listener.start(queue: DispatchQueue(label: "com.subhash.Velvet.split-stream.listener"))
+                listener.start(queue: DispatchQueue(label: "viora.split-stream.listener"))
                 guard ready.wait(timeout: .now() + 2) == .success, let p = listener.port?.rawValue else {
                     listener.cancel()
                     return nil

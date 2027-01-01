@@ -15,7 +15,7 @@ actor MyActivitySearches {
     private var urlSession: URLSession?
     private var cached: (at: Date, searches: [String])?
     private var inFlight: Task<[String], Never>?
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "MyActivity")
+    private let log = Logger(subsystem: "viora", category: "MyActivity")
 
     /// The page is about 1.2 MB, so it's read at most this often.
     private static let lifetime: TimeInterval = 5 * 60

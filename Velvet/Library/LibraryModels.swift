@@ -17,7 +17,7 @@ final class SectionedFeedModel {
     @ObservationIgnored private var continuation: String?
     @ObservationIgnored private var seen = Set<String>()
     @ObservationIgnored private let client: InnerTubeClient
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "Library")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "Library")
 
     init(browseId: String, client: InnerTubeClient) {
         self.browseId = browseId

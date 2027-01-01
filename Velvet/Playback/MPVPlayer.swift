@@ -96,7 +96,7 @@ nonisolated final class MPVMetalLayer: CAMetalLayer, @unchecked Sendable {
         if !Thread.isMainThread { CATransaction.flush() }
         lastWait = CACurrentMediaTime() - requestedAt
         #if DEBUG
-        Logger(subsystem: "com.subhash.Velvet", category: "Player")
+        Logger(subsystem: "viora", category: "Player")
             .debug("Render size \(Int(size.width))×\(Int(size.height)) taken by mpv after \(Int(self.lastWait * 1000)) ms")
         #endif
         onRenderSizeApplied?()
@@ -106,8 +106,8 @@ nonisolated final class MPVMetalLayer: CAMetalLayer, @unchecked Sendable {
 /// Owns the mpv handle and its event loop. All mpv calls happen on `queue` or are thread-safe C API calls.
 private nonisolated final class MPVCore: @unchecked Sendable {
     private(set) var handle: OpaquePointer?
-    let queue = DispatchQueue(label: "com.subhash.Velvet.mpv", qos: .userInitiated)
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "mpv")
+    let queue = DispatchQueue(label: "viora.mpv", qos: .userInitiated)
+    private let log = Logger(subsystem: "viora", category: "mpv")
     /// Called on `queue` with (property name, value).
     var onProperty: ((String, PropertyValue) -> Void)?
     var onEvent: ((mpv_event_id) -> Void)?
@@ -337,7 +337,7 @@ final class MPVPlayer {
     @ObservationIgnored var onStall: ((Double) -> Void)?
     @ObservationIgnored private var playedSinceLoad = false
     @ObservationIgnored private var isFileActive = false
-    @ObservationIgnored private let powerLog = Logger(subsystem: "com.subhash.Velvet", category: "Power")
+    @ObservationIgnored private let powerLog = Logger(subsystem: "viora", category: "Power")
     @ObservationIgnored nonisolated(unsafe) private var sleepAssertionID: IOPMAssertionID?
     @ObservationIgnored nonisolated(unsafe) private var sleepActivity: NSObjectProtocol?
     @ObservationIgnored nonisolated(unsafe) private var audioRouteListener: AudioObjectPropertyListenerBlock?
@@ -739,10 +739,10 @@ final class MPVPlayer {
             // layer is not left waiting.
             try? await Task.sleep(for: .seconds(1.2))
             if !Task.isCancelled, layer.applyPendingRenderSize() {
-                Logger(subsystem: "com.subhash.Velvet", category: "Player").info("Render size applied without a reconfigure")
+                Logger(subsystem: "viora", category: "Player").info("Render size applied without a reconfigure")
             }
             #if DEBUG
-            Logger(subsystem: "com.subhash.Velvet", category: "Player")
+            Logger(subsystem: "viora", category: "Player")
                 .debug("Render size \(Int(self.layer.drawableSize.width))×\(Int(self.layer.drawableSize.height)) (mpv took \(Int(self.layer.lastWait * 1000)) ms) for a \(Int(size.width))×\(Int(size.height)) video in \(Int(self.surfacePixels?.width ?? 0))×\(Int(self.surfacePixels?.height ?? 0)) pixels")
             #endif
         }
@@ -836,7 +836,7 @@ final class MPVPlayer {
                 // download rate. Little ahead and a rate under the stream's bitrate = network.
                 let ahead = bufferedUntil - position
                 let speed = (core?.double("cache-speed") ?? 0) * 8 / 1_000_000
-                Logger(subsystem: "com.subhash.Velvet", category: "Player").info("Buffering at \(Int(self.position))s: \(ahead, format: .fixed(precision: 1))s ahead, downloading at \(speed, format: .fixed(precision: 1)) Mbit/s")
+                Logger(subsystem: "viora", category: "Player").info("Buffering at \(Int(self.position))s: \(ahead, format: .fixed(precision: 1))s ahead, downloading at \(speed, format: .fixed(precision: 1)) Mbit/s")
                 onStall?(speed)
             }
         case ("eof-reached", .flag(let v)):
@@ -875,14 +875,14 @@ final class MPVPlayer {
             videoDimensionsChanged()
         case ("hwdec-current", .string(let v)):
             hardwareDecoder = v
-            Logger(subsystem: "com.subhash.Velvet", category: "Player").info("Decoder: \(v.isEmpty || v == "no" ? "software" : v, privacy: .public)")
+            Logger(subsystem: "viora", category: "Player").info("Decoder: \(v.isEmpty || v == "no" ? "software" : v, privacy: .public)")
         case ("video-params/gamma", .string(let v)):
-            Logger(subsystem: "com.subhash.Velvet", category: "Player").info("Video transfer: \(v, privacy: .public)")
+            Logger(subsystem: "viora", category: "Player").info("Video transfer: \(v, privacy: .public)")
         case ("video-target-params/gamma", .string(let v)):
             // pq / hlg here means the screen gets HDR; srgb / bt.1886 means tone-mapped to SDR.
-            Logger(subsystem: "com.subhash.Velvet", category: "Player").info("Output transfer: \(v, privacy: .public)")
+            Logger(subsystem: "viora", category: "Player").info("Output transfer: \(v, privacy: .public)")
         case ("video-codec", .string(let v)):
-            Logger(subsystem: "com.subhash.Velvet", category: "Player").info("Video codec: \(v, privacy: .public)")
+            Logger(subsystem: "viora", category: "Player").info("Video codec: \(v, privacy: .public)")
         default: break
         }
     }

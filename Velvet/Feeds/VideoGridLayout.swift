@@ -118,7 +118,7 @@ struct SidebarStableLayout: ViewModifier {
     @State private var liveWidth: CGFloat = 0
     @State private var settling: Task<Void, Never>?
 
-    private static let log = Logger(subsystem: "com.subhash.Velvet", category: "Layout")
+    private static let log = Logger(subsystem: "viora", category: "Layout")
 
     func body(content: Content) -> some View {
         content

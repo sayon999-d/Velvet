@@ -30,7 +30,7 @@ final class UpdateController {
     private static let lastCheckedKey = "updates.lastChecked"
     private static let announcedKey = "updates.announcedVersion"
     private static let checkInterval: TimeInterval = 24 * 3600
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Updates")
+    private let log = Logger(subsystem: "viora", category: "Updates")
     @ObservationIgnored private var schedule: Task<Void, Never>?
     @ObservationIgnored private var installation: Task<Void, Never>?
 

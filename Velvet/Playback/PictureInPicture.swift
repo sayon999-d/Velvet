@@ -51,7 +51,7 @@ final class PictureInPicture: NSObject {
 
     private var pip: NSViewController?
     private var content: NSViewController?
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "PiP")
+    private let log = Logger(subsystem: "viora", category: "PiP")
 
     /// Shows `view` in a system PiP window. `returnRect` (window coordinates) is where the
     /// video animates back to when PiP closes.

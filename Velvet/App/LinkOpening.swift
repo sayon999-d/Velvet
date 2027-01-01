@@ -1,7 +1,7 @@
 import AppKit
 import OSLog
 
-private let log = Logger(subsystem: "com.subhash.Velvet", category: "Links")
+private let log = Logger(subsystem: "viora", category: "Links")
 
 /// A YouTube link found on the clipboard, offered in a banner.
 struct ClipboardOffer: Equatable {

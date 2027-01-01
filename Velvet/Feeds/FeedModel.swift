@@ -27,7 +27,7 @@ final class FeedModel {
     private var continuation: String?
     private var seen = Set<String>()
     private let client: InnerTubeClient
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Feed")
+    private let log = Logger(subsystem: "viora", category: "Feed")
 
     init(source: Source, client: InnerTubeClient) {
         self.source = source

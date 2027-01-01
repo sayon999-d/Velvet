@@ -33,7 +33,7 @@ nonisolated struct StoredCookie: Codable, Hashable, Sendable {
 actor YouTubeSession: InnerTubeAuthProvider {
     private var cookies: [String: StoredCookie]
     private let store: SessionStore
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Session")
+    private let log = Logger(subsystem: "viora", category: "Session")
     private var saveTask: Task<Void, Never>?
 
     init(cookies: [StoredCookie], store: SessionStore = .shared) {
@@ -131,35 +131,57 @@ actor YouTubeSession: InnerTubeAuthProvider {
     }
 }
 
-/// Persists session cookies to a user-only (0600) file in Application Support,
-/// the same way browsers keep their cookie jars. Not the keychain: Velvet's certificate is
-/// self-signed (no Apple team ID), so a keychain item admits only the exact build that
-/// wrote it, and every update would ask for the login password before signing in.
+/// Persists session cookies in the macOS Keychain via `SecureSessionStore`,
+/// migrating any legacy plaintext `session.json` on first load.
 nonisolated struct SessionStore: Sendable {
     static let shared = SessionStore()
 
+    private let keychain: SecureSessionStore
+
     let url: URL = {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: "com.subhash.Velvet", directoryHint: .isDirectory)
+            .appending(path: "viora", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true,
                                                  attributes: [.posixPermissions: 0o700])
         return dir.appending(path: "session.json")
     }()
 
+    private var legacyURL: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appending(path: "com.subhash.Velvet/session.json")
+    }
+
+    init(keychain: SecureSessionStore = .shared) {
+        self.keychain = keychain
+    }
+
     func load() -> [StoredCookie]? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode([StoredCookie].self, from: data)
+        if let data = keychain.load(),
+           let decoded = try? JSONDecoder().decode([StoredCookie].self, from: data) {
+            return decoded
+        }
+        // One-time migration from legacy plaintext session.json (new or old App Support path).
+        let candidate = FileManager.default.fileExists(atPath: url.path) ? url : legacyURL
+        guard let legacyData = try? Data(contentsOf: candidate),
+              let decoded = try? JSONDecoder().decode([StoredCookie].self, from: legacyData) else {
+            return nil
+        }
+        if keychain.save(legacyData), keychain.load() != nil {
+            if legacyData.count > 0 {
+                try? Data(count: legacyData.count).write(to: candidate, options: .atomic)
+            }
+            try? FileManager.default.removeItem(at: candidate)
+        }
+        return decoded
     }
 
     func save(_ cookies: [StoredCookie]) {
         guard let data = try? JSONEncoder().encode(cookies) else { return }
-        do {
-            try data.write(to: url, options: [.atomic])
-            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-        } catch {
-            Logger(subsystem: "com.subhash.Velvet", category: "Session").error("Session save failed: \(error.localizedDescription, privacy: .public)")
-        }
+        _ = keychain.save(data)
     }
 
-    func clear() { try? FileManager.default.removeItem(at: url) }
+    func clear() {
+        keychain.delete()
+        try? FileManager.default.removeItem(at: url)
+    }
 }

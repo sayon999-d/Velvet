@@ -10,7 +10,7 @@ actor StreamResolver {
     private let tools: ToolManager
     private let preferences: Preferences
     private let session: @Sendable () async -> YouTubeSession?
-    private let log = Logger(subsystem: "com.subhash.Velvet", category: "Resolver")
+    private let log = Logger(subsystem: "viora", category: "Resolver")
 
     private var cache: [String: StreamInfo] = [:]
     private var cacheOrder: [String] = []
@@ -20,7 +20,7 @@ actor StreamResolver {
     private static let cacheLimit = 40
 
     static let cacheDir: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        .appending(path: "com.subhash.Velvet/yt-dlp", directoryHint: .isDirectory)
+        .appending(path: "viora/yt-dlp", directoryHint: .isDirectory)
 
     init(tools: ToolManager, preferences: Preferences, session: @escaping @Sendable () async -> YouTubeSession?) {
         self.tools = tools

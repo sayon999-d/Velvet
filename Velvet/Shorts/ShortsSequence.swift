@@ -17,7 +17,7 @@ final class ShortsSequence {
     @ObservationIgnored private var seen = Set<String>()
     @ObservationIgnored private let client: InnerTubeClient
     @ObservationIgnored private let seed: Video?
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "Shorts")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "Shorts")
 
     init(seed: Video?, client: InnerTubeClient) {
         self.seed = seed

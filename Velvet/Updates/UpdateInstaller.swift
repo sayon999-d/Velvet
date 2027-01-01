@@ -97,7 +97,7 @@ nonisolated struct UpdateInstaller: Sendable {
         } catch {
             throw UpdateFailure.replaceFailed(error.localizedDescription)
         }
-        Logger(subsystem: "com.subhash.Velvet", category: "Updates").info("Installed Velvet \(release.version.description, privacy: .public)")
+        Logger(subsystem: "viora", category: "Updates").info("Installed Velvet \(release.version.description, privacy: .public)")
     }
 
     /// Streams the zip to disk and returns its SHA-256.

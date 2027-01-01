@@ -13,7 +13,7 @@ final class AIChannelFilter {
 
     @ObservationIgnored private let prefs: Preferences
     @ObservationIgnored private var loading = false
-    @ObservationIgnored private let log = Logger(subsystem: "com.subhash.Velvet", category: "AIFilter")
+    @ObservationIgnored private let log = Logger(subsystem: "viora", category: "AIFilter")
 
     nonisolated private static let lists = [
         ("blocklist", URL(string: "https://raw.githubusercontent.com/Override92/AiSList/main/AiSList/aislist_blocklist.txt")!),

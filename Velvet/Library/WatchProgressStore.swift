@@ -19,7 +19,7 @@ final class WatchProgressStore {
 
     init() {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: "com.subhash.Velvet", directoryHint: .isDirectory)
+            .appending(path: "viora", directoryHint: .isDirectory)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appending(path: "progress.json")
         if let data = try? Data(contentsOf: url),
