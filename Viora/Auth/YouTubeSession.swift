@@ -32,12 +32,16 @@ nonisolated struct StoredCookie: Codable, Hashable, Sendable {
 /// The signed-in YouTube session: cookies plus the SAPISIDHASH auth header youtube.com sends.
 actor YouTubeSession: InnerTubeAuthProvider {
     private var cookies: [String: StoredCookie]
+    private(set) var authUser: String
+    private(set) var activePageId: String?
     private let store: SessionStore
     private let log = Logger(subsystem: "viora", category: "Session")
     private var saveTask: Task<Void, Never>?
 
-    init(cookies: [StoredCookie], store: SessionStore = .shared) {
+    init(cookies: [StoredCookie], authUser: String = "0", activePageId: String? = nil, store: SessionStore = .shared) {
         self.cookies = Dictionary(cookies.map { ($0.key, $0) }, uniquingKeysWith: { $1 })
+        self.authUser = authUser
+        self.activePageId = activePageId
         self.store = store
     }
 
@@ -56,7 +60,10 @@ actor YouTubeSession: InnerTubeAuthProvider {
     func headers(origin: String) async -> [String: String] {
         let host = URL(string: origin)?.host() ?? "www.youtube.com"
         let jar = cookies(for: host)
-        var headers = ["X-Goog-AuthUser": "0"]
+        var headers = ["X-Goog-AuthUser": authUser]
+        if let activePageId, !activePageId.isEmpty {
+            headers["X-Goog-PageId"] = activePageId
+        }
         if !jar.isEmpty {
             headers["Cookie"] = jar.map { "\($0.name)=\($0.value)" }.joined(separator: "; ")
         }
@@ -64,6 +71,19 @@ actor YouTubeSession: InnerTubeAuthProvider {
             headers["Authorization"] = auth
         }
         return headers
+    }
+
+    /// Switches the active Brand Account / channel for subsequent InnerTube requests.
+    func switchChannel(pageId: String?, authUser: String? = nil) {
+        activePageId = pageId
+        if let authUser { self.authUser = authUser }
+    }
+
+    /// Replaces the active session's cookies when switching Google accounts.
+    func replaceCookies(_ newCookies: [StoredCookie], authUser: String = "0", pageId: String? = nil) {
+        cookies = Dictionary(newCookies.map { ($0.key, $0) }, uniquingKeysWith: { $1 })
+        self.authUser = authUser
+        self.activePageId = pageId
     }
 
     /// Absorbs rotated cookies (Google refreshes `__Secure-*PSIDTS` and friends periodically).

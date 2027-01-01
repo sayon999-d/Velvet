@@ -91,7 +91,7 @@ jobs:
             EXTRA_ARGS+=(SWIFT_STRICT_CONCURRENCY=minimal)
           fi
           if [ "$SIGNING_ENABLED" = "true" ]; then
-            EXTRA_ARGS+=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Velvet Self-Signed" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none")
+            EXTRA_ARGS+=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Viora Self-Signed" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none")
           fi
 
           for PAIR in "arm64:AppleSilicon" "x86_64:Intel"; do
@@ -115,7 +115,7 @@ jobs:
               build
 
             if [ "$SIGNING_ENABLED" = "true" ]; then
-              codesign --force --deep --timestamp=none --sign "Velvet Self-Signed" --keychain "$KEYCHAIN_PATH" "$APP"
+              codesign --force --deep --timestamp=none --sign "Viora Self-Signed" --keychain "$KEYCHAIN_PATH" "$APP"
               codesign --verify --deep --strict --verbose=2 "$APP"
             fi
 

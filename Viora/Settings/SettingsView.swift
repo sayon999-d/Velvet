@@ -147,7 +147,7 @@ private struct SettingsSidebar: View {
             }
             Spacer(minLength: 0)
             if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
-                Text("Velvet \(version)")
+                Text("Viora \(version)")
                     .font(.system(size: 11))
                     .foregroundStyle(.tertiary)
                     .padding(.horizontal, 10)
@@ -212,7 +212,7 @@ private struct GeneralPane: View {
             } header: {
                 Text("About")
             } footer: {
-                Text("Velvet's memory as macOS counts it (Activity Monitor's Memory column), including the video being played.")
+                Text("Viora's memory as macOS counts it (Activity Monitor's Memory column), including the video being played.")
             }
         }
         .formStyle(.grouped)
@@ -244,7 +244,7 @@ private struct LinksSection: View {
         } header: {
             Text("YouTube Links")
         } footer: {
-            Text("When you switch to Velvet with a YouTube link copied, Velvet offers to open it. To open the page that your browser shows, add a bookmark and paste the bookmarklet as its address. You can also drag a link onto the window, or use Open With.")
+            Text("When you switch to Viora with a YouTube link copied, Viora offers to open it. To open the page that your browser shows, add a bookmark and paste the bookmarklet as its address. You can also drag a link onto the window, or use Open With.")
         }
     }
 }
@@ -394,7 +394,7 @@ private struct PlaybackPane: View {
             } header: {
                 Text("Offline")
             } footer: {
-                Text("Download videos from their page or their menu to watch them offline, at your preferred quality. They play in Velvet only. YouTube's terms of service don't permit downloading videos outside YouTube's own apps; you're responsible for how you use this.")
+                Text("Download videos from their page or their menu to watch them offline, at your preferred quality. They play in Viora only. YouTube's terms of service don't permit downloading videos outside YouTube's own apps; you're responsible for how you use this.")
             }
             .confirmationDialog("Remove all downloads?", isPresented: $confirmingRemoveDownloads) {
                 Button("Remove All", role: .destructive) { app.downloads.removeAll() }
@@ -597,7 +597,7 @@ private struct NotificationsSection: View {
                 ForEach([2, 5, 10, 15, 30], id: \.self) { Text("\($0) minutes").tag($0) }
             }
             if settings.uploadAlerts && !allowed {
-                LabeledContent("Notifications are off for Velvet in macOS.") {
+                LabeledContent("Notifications are off for Viora in macOS.") {
                     Button("Open Settings…") {
                         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")!)
                     }

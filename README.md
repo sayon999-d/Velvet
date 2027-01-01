@@ -27,10 +27,12 @@ viora is not related to YouTube or Google.
 
 ```sh
 brew tap sayon999-d/viora https://github.com/sayon999-d/viora
-brew install --cask --no-quarantine viora
+brew trust --cask sayon999-d/viora/viora
+brew install --cask viora
+xattr -dr com.apple.quarantine /Applications/Viora.app
 ```
 
-`--no-quarantine` skips Gatekeeper's prompt because Viora is self-signed rather than Apple-notarized.
+`xattr` clears Gatekeeper's quarantine flag because Viora is self-signed rather than Apple-notarized.
 
 ### 1.2 Install from a download
 

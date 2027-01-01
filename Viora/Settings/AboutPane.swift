@@ -1,11 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// Settings › About: who makes Velvet, where to report problems, and its own updates.
+/// Settings › About: who makes Viora, where to report problems, and its own updates.
 struct AboutPane: View {
     @Environment(AppModel.self) private var app
 
-    private static let developerURL = URL(string: "https://github.com/subhashhhhhh")!
+    private static let developerURL = URL(string: "https://github.com/sayon999-d")!
 
     var body: some View {
         @Bindable var settings = app.settings
@@ -16,7 +16,7 @@ struct AboutPane: View {
                         .resizable()
                         .frame(width: 80, height: 80)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Velvet")
+                        Text("Viora")
                             .font(.system(size: 22, weight: .bold))
                         Text(versionText)
                             .foregroundStyle(.secondary)
@@ -25,7 +25,7 @@ struct AboutPane: View {
                             .foregroundStyle(.secondary)
                         HStack(spacing: 4) {
                             Text("Made by")
-                            TextLink("Subhash", url: Self.developerURL)
+                            TextLink("Sayon", url: Self.developerURL)
                         }
                         .padding(.top, 4)
                     }
@@ -54,7 +54,7 @@ struct AboutPane: View {
             } header: {
                 Text("Acknowledgements")
             } footer: {
-                Text("Velvet is free and open source under the MIT License. It is not affiliated with YouTube or Google.")
+                Text("Viora is free and open source under the MIT License. It is not affiliated with YouTube or Google.")
             }
         }
         .formStyle(.grouped)
@@ -126,7 +126,7 @@ private struct UpdateStatusRow: View {
             LabeledContent {
                 Button("Check Now") { updates.checkNow() }
             } label: {
-                Text(updates.state == .upToDate ? "Velvet is up to date" : "Software update")
+                Text(updates.state == .upToDate ? "Viora is up to date" : "Software update")
                 if let last = updates.lastChecked {
                     Text("Checked \(last, format: .relative(presentation: .named))")
                 }
@@ -137,7 +137,7 @@ private struct UpdateStatusRow: View {
             }
         case .available(let release):
             VStack(alignment: .leading, spacing: 8) {
-                Text("Velvet \(release.version.description) is available")
+                Text("Viora \(release.version.description) is available")
                     .font(.headline)
                 if !release.notes.isEmpty {
                     ScrollView {
@@ -164,7 +164,7 @@ private struct UpdateStatusRow: View {
             .padding(.vertical, 4)
         case .installing(let release, let phase):
             VStack(alignment: .leading, spacing: 6) {
-                Text("Installing Velvet \(release.version.description)")
+                Text("Installing Viora \(release.version.description)")
                     .font(.headline)
                 if let fraction = phase.fraction {
                     ProgressView(value: fraction)
