@@ -1,17 +1,17 @@
 {
-  "version": "1.2.8",
-  "tag": "v1.2.8",
-  "notes": "# viora 1.2.8\n\n**Watch page**\n\n- In a window with the related videos beside the video, Subscribe is at the right of the channel row. The Like, Watch Later, Save, Download and Share buttons fill the row under it, with their names.\n- In full screen and in narrow windows, the buttons stay in a compact row next to the channel.\n- All the buttons have the same height. Before, the Share and Subscribed buttons were a little taller or shorter than the others.",
+  "version": "1.3.0",
+  "tag": "v1.3.0",
+  "notes": "Viora 1.3.0\n\nhttps://github.com/sayon999-d/viora/releases/tag/v1.3.0",
   "archives": {
     "AppleSilicon": {
-      "name": "viora-1.2.8-AppleSilicon.zip",
-      "size": 20356247,
-      "sha256": "bd9dabe97519e235c4920e52d6964be9896409b16036cb2ff0d03713bd9ea291"
+      "name": "Viora-1.3.0-AppleSilicon.zip",
+      "size": 19357801,
+      "sha256": "b5fefe7d9bd02b5fbb78f3286bb57373ad64390c4f5f001ce3a6fcd6bcb9d239"
     },
     "Intel": {
-      "name": "viora-1.2.8-AppleSilicon.zip",
-      "size": 22037801,
-      "sha256": "664466e6d265decc36e0e90d6d133e3cee7d25dd3e48ddb30f158cfac2474ff0"
+      "name": "Viora-1.3.0-Intel.zip",
+      "size": 21103565,
+      "sha256": "3253c88fd4184c8292842b692f2546b62f2563b371061cf8810de09ed87bd4e5"
     }
   }
 }
