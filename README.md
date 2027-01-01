@@ -23,7 +23,16 @@ viora is not related to YouTube or Google.
 
 ## 1. Install
 
-### 1.1 Install from a download
+### 1.1 Install with Homebrew
+
+```sh
+brew tap sayon999-d/viora https://github.com/sayon999-d/viora
+brew install --cask --no-quarantine viora
+```
+
+`--no-quarantine` skips Gatekeeper's prompt because Viora is self-signed rather than Apple-notarized.
+
+### 1.2 Install from a download
 
 1. Find the type of your Mac. Open the Apple menu › **About This Mac**.
    - If you see **Chip**, your Mac has Apple silicon.

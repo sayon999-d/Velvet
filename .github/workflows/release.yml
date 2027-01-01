@@ -130,11 +130,13 @@ jobs:
               "$DMG"
 
             shasum -a 256 "$DMG" > "${DMG}.sha256"
+            DMG_SHA256="$(awk '{ print $1 }' "${DMG}.sha256")"
             ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
             ZIP_SIZE="$(stat -f%z "$ZIP")"
             ZIP_SHA256="$(shasum -a 256 "$ZIP" | awk '{ print $1 }')"
 
+            echo "DMG_SHA256_${LABEL}=$DMG_SHA256" >> "$GITHUB_ENV"
             echo "ZIP_NAME_${LABEL}=$ZIP" >> "$GITHUB_ENV"
             echo "ZIP_SIZE_${LABEL}=$ZIP_SIZE" >> "$GITHUB_ENV"
             echo "ZIP_SHA256_${LABEL}=$ZIP_SHA256" >> "$GITHUB_ENV"
@@ -153,17 +155,18 @@ jobs:
             Viora-${{ steps.version.outputs.version }}-Intel.dmg.sha256
             Viora-${{ steps.version.outputs.version }}-Intel.zip
 
-      - name: Update fallback manifest (updates/latest.json)
+      - name: Update fallback manifest and Homebrew cask
         env:
           TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           python3 - <<'PY'
-          import json, os
+          import json, os, re
+          version = os.environ["VERSION"]
           manifest = {
-              "version": os.environ["VERSION"],
+              "version": version,
               "tag": os.environ["TAG"],
-              "notes": f"Velvet {os.environ['VERSION']}\n\nhttps://github.com/sayon999-d/viora/releases/tag/{os.environ['TAG']}",
+              "notes": f"Viora {version}\n\nhttps://github.com/sayon999-d/viora/releases/tag/{os.environ['TAG']}",
               "archives": {
                   "AppleSilicon": {
                       "name": os.environ["ZIP_NAME_AppleSilicon"],
@@ -181,13 +184,23 @@ jobs:
           with open("updates/latest.json", "w") as f:
               json.dump(manifest, f, indent=2)
               f.write("\n")
+
+          cask_path = "Casks/viora.rb"
+          if os.path.exists(cask_path):
+              with open(cask_path) as f:
+                  cask = f.read()
+              cask = re.sub(r'version ".*"', f'version "{version}"', cask, count=1)
+              cask = re.sub(r'arm:\s+"[0-9a-fA-F]+"', f'arm:   "{os.environ["DMG_SHA256_AppleSilicon"]}"', cask, count=1)
+              cask = re.sub(r'intel:\s+"[0-9a-fA-F]+"', f'intel: "{os.environ["DMG_SHA256_Intel"]}"', cask, count=1)
+              with open(cask_path, "w") as f:
+                  f.write(cask)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           git checkout main
-          git add updates/latest.json
-          git diff --cached --quiet || (git commit -m "Update updates/latest.json to ${VERSION} [skip ci]" && git push origin main)
+          git add updates/latest.json Casks/viora.rb
+          git diff --cached --quiet || (git commit -m "Update manifest and Homebrew cask to ${VERSION} [skip ci]" && git push origin main)
 
       - name: Clean up signing keychain
         if: always()

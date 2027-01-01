@@ -30,7 +30,7 @@ if [[ "$XCODE_MAJOR" -lt 27 ]]; then
 fi
 
 setting() {
-  xcodebuild -project "$PROJECT" -scheme Velvet -configuration Release -showBuildSettings 2>/dev/null \
+  xcodebuild -project "$PROJECT" -scheme Viora -configuration Release -showBuildSettings 2>/dev/null \
     | awk -F' = ' "/ $1 = / { print \$2; exit }"
 }
 VERSION=$(setting MARKETING_VERSION)
@@ -66,7 +66,7 @@ for pair in "arm64 AppleSilicon" "x86_64 Intel"; do
   label=${pair##* }
   derived="$BUILD/$arch"
   echo "\n==> Building $label ($arch)"
-  xcodebuild -project "$PROJECT" -scheme Velvet -configuration Release \
+  xcodebuild -project "$PROJECT" -scheme Viora -configuration Release \
     -destination 'generic/platform=macOS' -derivedDataPath "$derived" \
     ARCHS="$arch" ONLY_ACTIVE_ARCH=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$IDENTITY" DEVELOPMENT_TEAM="" \
@@ -74,8 +74,8 @@ for pair in "arm64 AppleSilicon" "x86_64 Intel"; do
     DEPLOYMENT_POSTPROCESSING=YES ENABLE_CODE_COVERAGE=NO CLANG_COVERAGE_MAPPING=NO \
     build -quiet
 
-  app="$derived/Build/Products/Release/Velvet.app"
-  binary="$app/Contents/MacOS/Velvet"
+  app="$derived/Build/Products/Release/Viora.app"
+  binary="$app/Contents/MacOS/Viora"
 
   # Each download must contain exactly the processor its name promises.
   [[ "$(lipo -archs "$binary")" == "$arch" ]] || { echo "Expected $arch, built: $(lipo -archs "$binary")" >&2; exit 1; }
@@ -91,11 +91,11 @@ for pair in "arm64 AppleSilicon" "x86_64 Intel"; do
 
   staging="$BUILD/dmg-$arch"
   mkdir -p "$staging"
-  ditto "$app" "$staging/Velvet.app"
+  ditto "$app" "$staging/Viora.app"
   ln -s /Applications "$staging/Applications"
-  dmg="$DIST/Velvet-$VERSION-$label.dmg"
+  dmg="$DIST/Viora-$VERSION-$label.dmg"
   rm -f "$dmg"
-  hdiutil create -quiet -volname "Velvet $VERSION" -srcfolder "$staging" -format UDZO -imagekey zlib-level=9 "$dmg"
+  hdiutil create -quiet -volname "Viora $VERSION" -srcfolder "$staging" -format UDZO -imagekey zlib-level=9 "$dmg"
   hdiutil verify -quiet "$dmg"
   echo "    $(basename "$dmg")  $(du -h "$dmg" | cut -f1 | xargs)"
   echo "    $(basename "$zip")  $(du -h "$zip" | cut -f1 | xargs)"
