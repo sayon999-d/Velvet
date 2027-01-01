@@ -1,5 +1,5 @@
 import Foundation
-@testable import Velvet
+@testable import Viora
 
 /// Parses a JSON literal. The fixtures in these tests are written by hand from the shapes the
 /// parsers read; they are not captured YouTube responses.

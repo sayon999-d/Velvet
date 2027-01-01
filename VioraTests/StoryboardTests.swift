@@ -1,7 +1,7 @@
 import Testing
 import Foundation
 import CoreGraphics
-@testable import Velvet
+@testable import Viora
 
 @Suite struct StoryboardTests {
     /// 23 frames, 10 s apart: two full 3×3 sheets and one with 5 frames, plus a tiny 1-sheet board.

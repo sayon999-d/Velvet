@@ -31,9 +31,9 @@ jobs:
           if [ "$XCODE_MAJOR" -lt 27 ]; then
             brew install xcodegen
             xcodegen generate --quiet
-            echo "file=Velvet-Xcode26.xcodeproj" >> "$GITHUB_OUTPUT"
+            echo "file=Viora-Xcode26.xcodeproj" >> "$GITHUB_OUTPUT"
           else
-            echo "file=Velvet.xcodeproj" >> "$GITHUB_OUTPUT"
+            echo "file=Viora.xcodeproj" >> "$GITHUB_OUTPUT"
           fi
           if [ "$XCODE_MAJOR" -lt 26 ]; then
             echo "concurrency_arg=SWIFT_STRICT_CONCURRENCY=minimal" >> "$GITHUB_OUTPUT"
@@ -48,7 +48,7 @@ jobs:
             EXTRA_ARGS+=("${{ steps.project.outputs.concurrency_arg }}")
           fi
           xcodebuild -project "${{ steps.project.outputs.file }}" \
-            -scheme Velvet \
+            -scheme Viora \
             -configuration Debug \
             -derivedDataPath "$RUNNER_TEMP/DerivedData-arm64" \
             "${EXTRA_ARGS[@]}" \
@@ -61,7 +61,7 @@ jobs:
             EXTRA_ARGS+=("${{ steps.project.outputs.concurrency_arg }}")
           fi
           xcodebuild -project "${{ steps.project.outputs.file }}" \
-            -scheme Velvet \
+            -scheme Viora \
             -destination 'platform=macOS,arch=arm64' \
             -derivedDataPath "$RUNNER_TEMP/DerivedData-arm64" \
             "${EXTRA_ARGS[@]}" \
@@ -75,7 +75,7 @@ jobs:
             EXTRA_ARGS+=("${{ steps.project.outputs.concurrency_arg }}")
           fi
           xcodebuild -project "${{ steps.project.outputs.file }}" \
-            -scheme Velvet \
+            -scheme Viora \
             -configuration Debug \
             -derivedDataPath "$RUNNER_TEMP/DerivedData-x86_64" \
             "${EXTRA_ARGS[@]}" \

@@ -47,9 +47,9 @@ jobs:
           if [ "$XCODE_MAJOR" -lt 27 ]; then
             brew install xcodegen
             xcodegen generate --quiet
-            echo "file=Velvet-Xcode26.xcodeproj" >> "$GITHUB_OUTPUT"
+            echo "file=Viora-Xcode26.xcodeproj" >> "$GITHUB_OUTPUT"
           else
-            echo "file=Velvet.xcodeproj" >> "$GITHUB_OUTPUT"
+            echo "file=Viora.xcodeproj" >> "$GITHUB_OUTPUT"
           fi
 
       # Import our self-signed certificate so in-app updates pass macOS signature verification.
@@ -98,14 +98,14 @@ jobs:
             ARCH="${PAIR%%:*}"
             LABEL="${PAIR##*:}"
             DERIVED="$RUNNER_TEMP/DerivedData-${LABEL}"
-            APP="$DERIVED/Build/Products/Release/Velvet.app"
-            DMG="Velvet-${VERSION}-${LABEL}.dmg"
-            ZIP="Velvet-${VERSION}-${LABEL}.zip"
+            APP="$DERIVED/Build/Products/Release/Viora.app"
+            DMG="Viora-${VERSION}-${LABEL}.dmg"
+            ZIP="Viora-${VERSION}-${LABEL}.zip"
             DMG_ROOT="$RUNNER_TEMP/dmg-root-${LABEL}"
 
             echo "=== Building ${LABEL} (${ARCH}) ==="
             xcodebuild -project "$PROJECT" \
-              -scheme Velvet \
+              -scheme Viora \
               -configuration Release \
               -derivedDataPath "$DERIVED" \
               ARCHS="$ARCH" \
@@ -121,10 +121,10 @@ jobs:
 
             rm -rf "$DMG_ROOT"
             mkdir -p "$DMG_ROOT"
-            ditto "$APP" "$DMG_ROOT/Velvet.app"
+            ditto "$APP" "$DMG_ROOT/Viora.app"
             ln -s /Applications "$DMG_ROOT/Applications"
 
-            hdiutil create -volname "Velvet" \
+            hdiutil create -volname "Viora" \
               -srcfolder "$DMG_ROOT" \
               -ov -format UDZO \
               "$DMG"
@@ -146,12 +146,12 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           generate_release_notes: true
           files: |
-            Velvet-${{ steps.version.outputs.version }}-AppleSilicon.dmg
-            Velvet-${{ steps.version.outputs.version }}-AppleSilicon.dmg.sha256
-            Velvet-${{ steps.version.outputs.version }}-AppleSilicon.zip
-            Velvet-${{ steps.version.outputs.version }}-Intel.dmg
-            Velvet-${{ steps.version.outputs.version }}-Intel.dmg.sha256
-            Velvet-${{ steps.version.outputs.version }}-Intel.zip
+            Viora-${{ steps.version.outputs.version }}-AppleSilicon.dmg
+            Viora-${{ steps.version.outputs.version }}-AppleSilicon.dmg.sha256
+            Viora-${{ steps.version.outputs.version }}-AppleSilicon.zip
+            Viora-${{ steps.version.outputs.version }}-Intel.dmg
+            Viora-${{ steps.version.outputs.version }}-Intel.dmg.sha256
+            Viora-${{ steps.version.outputs.version }}-Intel.zip
 
       - name: Update fallback manifest (updates/latest.json)
         env:

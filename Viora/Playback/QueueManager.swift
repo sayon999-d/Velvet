@@ -178,8 +178,16 @@ final class QueueManager {
     func moveItems(from source: IndexSet, to destination: Int) {
         guard let idx = activeQueueIndex else { return }
         let currentID = currentItem?.videoID
-        queues[idx].items.move(fromOffsets: source, toOffset: destination)
-        if let currentID, let newIndex = queues[idx].items.firstIndex(where: { $0.videoID == currentID }) {
+        var items = queues[idx].items
+        let moving = source.sorted().map { items[$0] }
+        let removedBeforeDestination = source.filter { $0 < destination }.count
+        for i in source.sorted(by: >) {
+            items.remove(at: i)
+        }
+        let insertAt = max(0, min(items.count, destination - removedBeforeDestination))
+        items.insert(contentsOf: moving, at: insertAt)
+        queues[idx].items = items
+        if let currentID, let newIndex = items.firstIndex(where: { $0.videoID == currentID }) {
             currentIndex = newIndex
         }
         scheduleSave()

@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Velvet
+@testable import Viora
 
 @Suite struct JSONTests {
     // MARK: Decoding

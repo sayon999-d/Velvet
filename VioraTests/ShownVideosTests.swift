@@ -1,5 +1,5 @@
 import Testing
-@testable import Velvet
+@testable import Viora
 
 @Suite struct ShownVideosTests {
     @Test func onlyVideosFromBeforeTheRefreshAreSkipped() {

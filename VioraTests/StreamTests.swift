@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 import Testing
-@testable import Velvet
+@testable import Viora
 
 // MARK: - Quality tiers
 

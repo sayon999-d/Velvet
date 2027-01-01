@@ -1,7 +1,7 @@
 import AppKit
 import Foundation
 import Testing
-@testable import Velvet
+@testable import Viora
 
 // MARK: - Test host
 

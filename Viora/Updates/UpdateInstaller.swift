@@ -92,12 +92,27 @@ nonisolated struct UpdateInstaller: Sendable {
         try verify(staged, is: release)
 
         onProgress(.installing)
+        let installURL: URL
+        if bundleURL.lastPathComponent == "Velvet.app" {
+            installURL = bundleURL.deletingLastPathComponent().appendingPathComponent("Viora.app")
+        } else {
+            installURL = bundleURL
+        }
         do {
-            _ = try fileManager.replaceItemAt(bundleURL, withItemAt: staged, options: .usingNewMetadataOnly)
+            if installURL != bundleURL {
+                if fileManager.fileExists(atPath: installURL.path) {
+                    _ = try fileManager.replaceItemAt(installURL, withItemAt: staged, options: .usingNewMetadataOnly)
+                } else {
+                    try fileManager.moveItem(at: staged, to: installURL)
+                }
+                try? fileManager.removeItem(at: bundleURL)
+            } else {
+                _ = try fileManager.replaceItemAt(bundleURL, withItemAt: staged, options: .usingNewMetadataOnly)
+            }
         } catch {
             throw UpdateFailure.replaceFailed(error.localizedDescription)
         }
-        Logger(subsystem: "viora", category: "Updates").info("Installed Velvet \(release.version.description, privacy: .public)")
+        Logger(subsystem: "viora", category: "Updates").info("Installed Viora \(release.version.description, privacy: .public) at \(installURL.path, privacy: .public)")
     }
 
     /// Streams the zip to disk and returns its SHA-256.

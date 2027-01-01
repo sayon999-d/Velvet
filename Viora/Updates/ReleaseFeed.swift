@@ -105,8 +105,9 @@ nonisolated enum ReleaseFeed {
 
     static func available(from release: GitHubRelease) -> AvailableRelease? {
         guard !release.draft, !release.prerelease, let version = AppVersion(release.tag_name) else { return nil }
-        let archiveName = "Velvet-\(version.description)-\(architectureLabel).zip"
-        guard let asset = release.assets.first(where: { $0.name == archiveName }) else { return nil }
+        let archiveName = "Viora-\(version.description)-\(architectureLabel).zip"
+        let legacyArchiveName = "Velvet-\(version.description)-\(architectureLabel).zip"
+        guard let asset = release.assets.first(where: { $0.name == archiveName || $0.name == legacyArchiveName }) else { return nil }
         var sha256: String?
         if let digest = asset.digest, digest.hasPrefix("sha256:") {
             sha256 = String(digest.dropFirst("sha256:".count)).lowercased()

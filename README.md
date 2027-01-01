@@ -1,7 +1,7 @@
 <!-- Written in ASD-STE100 Simplified Technical English. Keep sentences short: 20 words or fewer in procedures, 25 or fewer in descriptions. One instruction in each step. -->
 
 <p align="center">
-  <img src="docs/icon.png" width="128" height="128" alt="Velvet icon">
+  <img src="docs/icon.png" width="128" height="128" alt="viora icon">
 </p>
 
 <h1 align="center">viora</h1>
@@ -13,13 +13,13 @@
 
 ---
 
-Velvet is a macOS app for YouTube. It uses less memory than the YouTube website in a browser.
+Viora is a macOS app for YouTube. It uses less memory than the YouTube website in a browser.
 
-When it plays the same 1440p video, Velvet uses approximately 360 MB of memory. Safari uses approximately 1.4 GB.
+When it plays the same 1440p video, viora uses approximately 360 MB of memory. Safari uses approximately 1.4 GB.
 
-Velvet uses your YouTube account. Your home feed, subscriptions, history, Watch Later and playlists are the same as on youtube.com.
+viora uses your YouTube account. Your home feed, subscriptions, history, Watch Later and playlists are the same as on youtube.com.
 
-Velvet is not related to YouTube or Google.
+viora is not related to YouTube or Google.
 
 ## 1. Install
 
@@ -30,13 +30,13 @@ Velvet is not related to YouTube or Google.
    - If you see **Processor**, your Mac has an Intel processor.
 2. Go to the [latest release](https://github.com/sayon999-d/viora/releases/latest).
 3. Download the disk image for your Mac:
-   - Apple silicon: `Velvet-<version>-AppleSilicon.dmg`
-   - Intel: `Velvet-<version>-Intel.dmg`
+   - Apple silicon: `viora-<version>-AppleSilicon.dmg`
+   - Intel: `viora-<version>-Intel.dmg`
 4. Open the disk image.
-5. Drag **Velvet** to **Applications**.
-6. Start Velvet.
+5. Drag **viora** to **Applications**.
+6. Start Viora.
 
-Apple does not notarize Velvet. Notarization needs a paid developer account. Because of this, macOS stops the app the first time that you open a downloaded copy.
+Apple does not notarize Viora. Notarization needs a paid developer account. Because of this, macOS stops the app the first time that you open a downloaded copy.
 
 To open the app, do one of these procedures:
 
@@ -44,7 +44,7 @@ To open the app, do one of these procedures:
 - Do this command in Terminal:
 
   ```sh
-  xattr -cr /Applications/Velvet.app
+  xattr -cr /Applications/viora.app
   ```
 
 ### 1.2 Requirements
@@ -55,30 +55,30 @@ To open the app, do one of these procedures:
 
 ### 1.3 First start
 
-On the first start, Velvet shows a welcome. The welcome has three steps:
+On the first start, Viora shows a welcome. The welcome has three steps:
 
-1. Information about Velvet.
+1. Information about Viora.
 2. Sign in to your Google account. You can skip this step.
 3. Options for SponsorBlock, DeArrow, your full search history and upload notifications.
 
-Velvet needs two tools to play videos: yt-dlp and a JavaScript runtime (Deno). On the first start, Velvet downloads these tools. The progress shows at the bottom of the window.
+viora needs two tools to play videos: yt-dlp and a JavaScript runtime (Deno). On the first start, Viora downloads these tools. The progress shows at the bottom of the window.
 
 If you open a video before the downloads are complete, the player shows the progress. The video starts when the downloads are complete.
 
 ## 2. Updates
 
-Velvet looks for a new version one time each day. When a new version is available, **Settings › About** shows the release notes and an **Install and Relaunch** button.
+Viora looks for a new version one time each day. When a new version is available, **Settings › About** shows the release notes and an **Install and Relaunch** button.
 
-To look for a new version at a different time, select **Velvet › Check for Updates…**.
+To look for a new version at a different time, select **Viora › Check for Updates…**.
 
-Before Velvet installs an update, it does these checks:
+Before Viora installs an update, it does these checks:
 
 - The download is complete.
 - The download has the same signature as the installed app.
 
-If a check fails, Velvet does not install the update. For more information, refer to [docs/signing.md](docs/signing.md).
+If a check fails, Viora does not install the update. For more information, refer to [docs/signing.md](docs/signing.md).
 
-Velvet also updates yt-dlp and the JavaScript runtime. YouTube changes frequently. New versions of yt-dlp follow these changes.
+Viora also updates yt-dlp and the JavaScript runtime. YouTube changes frequently. New versions of yt-dlp follow these changes.
 
 ## 3. Sign in and privacy
 
@@ -87,15 +87,15 @@ To sign in:
 1. Click **Sign In** at the right side of the top bar.
 2. Sign in to your Google account in the window that opens.
 
-Velvet keeps your session cookies encrypted in the macOS Keychain (`ThisDeviceOnly`). They are not synced to iCloud Keychain or included in unencrypted backups. Velvet sends the cookies only to YouTube and Google. To remove them, sign out.
+Viora keeps your session cookies encrypted in the macOS Keychain (`ThisDeviceOnly`). They are not synced to iCloud Keychain or included in unencrypted backups. Viora sends the cookies only to YouTube and Google. To remove them, sign out.
 
-Velvet does not collect data about you. It has no analytics and no telemetry.
+Viora does not collect data about you. It has no analytics and no telemetry.
 
-Velvet connects only to these services:
+Viora connects only to these services:
 
-| Service | Data that Velvet sends | Why Velvet connects |
+| Service | Data that Viora sends | Why Viora connects |
 |---|---|---|
-| YouTube and Google | Your session cookies, your searches, and the text that you type in the search box. | Feeds, search, search suggestions, videos, comments, notifications and account actions. When you are signed in, Velvet also reads your search history (from all your devices) from Google My Activity. This is on by default. You can turn it off in the welcome or in **Settings › General**. |
+| YouTube and Google | Your session cookies, your searches, and the text that you type in the search box. | Feeds, search, search suggestions, videos, comments, notifications and account actions. When you are signed in, Viora also reads your search history (from all your devices) from Google My Activity. This is on by default. You can turn it off in the welcome or in **Settings › General**. |
 | GitHub | No personal data. | Downloads of yt-dlp and the JavaScript runtime, the daily update check, and the AiSList list of AI channels (only if you select the AI filter). |
 | SponsorBlock (sponsor.ajay.app) | The first four characters of a hash of the video ID. The service cannot find which video you watch. | Segments to skip. |
 | DeArrow titles (sponsor.ajay.app) | The first four characters of a hash of the video ID. | Better titles, and the time of a better thumbnail. |
@@ -112,18 +112,18 @@ You can disable each service in the settings, except YouTube, Google and GitHub.
 - Subscriptions: the newest videos and Shorts from your channels.
 - Search with suggestions and your past searches.
 - History, Watch Later, Playlists and Liked videos.
-- When you refresh Home, Velvet shows other recommendations from your YouTube feed, not the videos that it showed a moment ago.
+- When you refresh Home, Viora shows other recommendations from your YouTube feed, not the videos that it showed a moment ago.
 - Channel pages. You can search in a channel and play all its videos.
 - Live streams with live chat.
 - Shorts in a vertical player.
-- Notifications from your account. Velvet can also show a macOS notification for a new upload. To find new uploads, Velvet reads your notifications. Then YouTube marks them as seen on all your devices, as when you open the bell on youtube.com.
+- Notifications from your account. Viora can also show a macOS notification for a new upload. To find new uploads, Viora reads your notifications. Then YouTube marks them as seen on all your devices, as when you open the bell on youtube.com.
 - Back and Forward, as in a browser.
 
 ### 4.2 Watch
 
 - Playback with mpv and hardware decoding.
 - Quality up to 4K. HDR video shows in HDR on displays that can show it.
-- Velvet starts a video at the position where you stopped it.
+- Viora starts a video at the position where you stopped it.
 - Captions: manual, auto-generated and auto-translated.
 - Chapters on the seek bar.
 - Preview pictures when you point at the seek bar or drag on it. Downloads and live streams do not have them.
@@ -137,18 +137,18 @@ You can disable each service in the settings, except YouTube, Google and GitHub.
 
 ### 4.3 Downloads
 
-- Click **Download** on a video's page, or right-click a video and select **Download**. Velvet downloads it at your preferred quality.
+- Click **Download** on a video's page, or right-click a video and select **Download**. Viora downloads it at your preferred quality.
 - The **Downloads** page in the sidebar shows your downloads. You can play them without an internet connection.
-- Downloads play only in Velvet. Velvet keeps the video and the audio as two files, as YouTube sends them.
+- Downloads play only in Viora. Viora keeps the video and the audio as two files, as YouTube sends them.
 - Downloads are in `~/Library/Application Support/viora/Downloads`. To remove them, use the Downloads page or **Settings › Playback**.
 - YouTube's terms of service do not permit downloads outside YouTube's own apps. You are responsible for how you use this feature. You can turn it off in **Settings › Playback**.
 
 ### 4.4 Queue and playlists
 
-- Add videos to the queue. Velvet plays them one after the other.
+- Add videos to the queue. Viora plays them one after the other.
 - Drag a video in the queue to change the order.
 - When you play a video from a playlist, the remaining videos go into the queue.
-- Velvet finds videos in a series (Part 2, Episode 3). It can put the next episode in the queue.
+- Viora finds videos in a series (Part 2, Episode 3). It can put the next episode in the queue.
 
 ### 4.5 Filters
 
@@ -166,15 +166,15 @@ The video can move to a Picture in Picture (PiP) window when one of these occurs
 
 - You go to a different Space or app.
 - You scroll past the player.
-- You go to a different page in Velvet.
+- You go to a different page in Viora.
 
 Each of these has a setting.
 
 ### 4.7 Slow connections
 
-YouTube sets a speed limit for each video link. For high-quality video (1440p HDR and 4K), Velvet downloads from two links at the same time. This makes the download faster.
+YouTube sets a speed limit for each video link. For high-quality video (1440p HDR and 4K), Viora downloads from two links at the same time. This makes the download faster.
 
-If the video stops frequently to load, Velvet decreases the quality by one step. A quality that you select yourself does not change.
+If the video stops frequently to load, Viora decreases the quality by one step. A quality that you select yourself does not change.
 
 ### 4.8 System integration
 
@@ -182,20 +182,20 @@ If the video stops frequently to load, Velvet decreases the quality by one step.
 - Media keys and headphone buttons.
 - Two-finger swipes on the trackpad to go back and forward.
 
-### 4.9 Open YouTube links in Velvet
+### 4.9 Open YouTube links in Viora
 
-- Copy a YouTube link, then switch to Velvet. Velvet asks if you want to open it. Click **Open**. To stop this, go to **Settings › General**.
-- Drag a YouTube link onto the Velvet window.
-- Right-click a `.webloc` file or a link in another app and select **Open With › Velvet**. In Terminal, do `open -a Velvet <link>`.
+- Copy a YouTube link, then switch to Viora. Viora asks if you want to open it. Click **Open**. To stop this, go to **Settings › General**.
+- Drag a YouTube link onto the Viora window.
+- Right-click a `.webloc` file or a link in another app and select **Open With › Viora**. In Terminal, do `open -a Viora <link>`.
 - Use the bookmarklet to open the page that your browser shows:
   1. Open **Settings › General**.
   2. Click **Copy Bookmarklet**.
   3. In your browser, add a bookmark. Paste the bookmarklet as its address.
-  4. On a YouTube page, click the bookmark. The browser pauses the video, and Velvet opens the page.
+  4. On a YouTube page, click the bookmark. The browser pauses the video, and Viora opens the page.
 
-Velvet opens links to videos, Shorts, live streams, playlists and channels. A `t=` time in the link sets the start position.
+Viora opens links to videos, Shorts, live streams, playlists and channels. A `t=` time in the link sets the start position.
 
-Velvet reads the clipboard only when it becomes the active app, and only when the clipboard contains a web address. On macOS 15.4 or later, macOS can tell you each time that Velvet reads the clipboard.
+Viora reads the clipboard only when it becomes the active app, and only when the clipboard contains a web address. On macOS 15.4 or later, macOS can tell you each time that Viora reads the clipboard.
 
 ## 5. Keyboard shortcuts
 
@@ -249,9 +249,9 @@ To open the settings, push Command-, (comma). The settings are in these categori
 
 - In the macOS Picture in Picture window, you cannot drag the timeline. Use the ±10 s buttons. Other players have the same limit.
 - YouTube changes frequently. A change at YouTube can stop a feature. If videos do not play, go to **Settings › Advanced** and click **Check Now** to update yt-dlp.
-- The search history comes from the Google My Activity web page. If Google changes this page, Velvet shows a shorter history from YouTube.
-- YouTube limits the download speed of each video link. On a slow connection, 4K HDR video can stop to load. Velvet then decreases the quality.
-- Intel Macs cannot decode AV1 in hardware. Most Intel Macs from 2017 or later can decode VP9 in hardware. Velvet selects a codec that your Mac can decode in hardware.
+- The search history comes from the Google My Activity web page. If Google changes this page, Viora shows a shorter history from YouTube.
+- YouTube limits the download speed of each video link. On a slow connection, 4K HDR video can stop to load. Viora then decreases the quality.
+- Intel Macs cannot decode AV1 in hardware. Most Intel Macs from 2017 or later can decode VP9 in hardware. Viora selects a codec that your Mac can decode in hardware.
 
 ## Changes in this fork
 
@@ -267,7 +267,7 @@ To open the settings, push Command-, (comma). The settings are in these categori
 
 Open an [issue](https://github.com/sayon999-d/viora/issues/new). Include this information:
 
-- The Velvet version (**Settings › About**).
+- The Viora version (**Settings › About**).
 - The macOS version.
 - What you did, what you expected, and what occurred.
 - For a playback problem, the video link.
@@ -278,13 +278,13 @@ You need Xcode 27, or Xcode 26 with xcodegen (`brew install xcodegen`).
 
 ```sh
 git clone https://github.com/sayon999-d/viora.git
-cd Velvet
+cd Viora
 ./install.sh
 ```
 
-The script builds a Release version and puts `Velvet.app` in `/Applications`. With Xcode 26, the script first makes a project from `project.yml`.
+The script builds a Release version and puts `Viora.app` in `/Applications`. With Xcode 26, the script first makes a project from `project.yml`.
 
-You can do this procedure while Velvet runs. The new version starts when you start Velvet again.
+You can do this procedure while Viora runs. The new version starts when you start Viora again.
 
 A build that you make yourself installs updates only if it has the release signature (the maintainer's certificate). Other builds cannot install updates. They show the release page.
 
@@ -303,4 +303,4 @@ For information about the source code, refer to [CLAUDE.md](CLAUDE.md).
 
 MIT. Refer to [LICENSE](LICENSE).
 
-YouTube is a trademark of Google LLC. Velvet is not related to, approved by or supported by Google or YouTube.
+YouTube is a trademark of Google LLC. Viora is not related to, approved by or supported by Google or YouTube.

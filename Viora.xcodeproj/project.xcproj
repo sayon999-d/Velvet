@@ -20,22 +20,22 @@
     },
   ],
   "files": [
-    { "kind": "folder", "path": "Velvet", "target-membership": [ "Velvet" ] },
-    { "kind": "folder", "path": "VelvetTests", "target-membership": [ "VelvetTests" ] },
+    { "kind": "folder", "path": "Viora", "target-membership": [ "Viora" ] },
+    { "kind": "folder", "path": "VioraTests", "target-membership": [ "VioraTests" ] },
     {
       "kind": "group",
       "name": "Products",
       "children": [
-        { "path": "<PRODUCTS>/Velvet.app", "id": "38B6B6C9309F58A20005FF9E", "type": "wrapper.application", "index": false },
-        { "path": "<PRODUCTS>/VelvetTests.xctest", "id": "F241758130BE8E6E00F342E8", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/Viora.app", "id": "38B6B6C9309F58A20005FF9E", "type": "wrapper.application", "index": false },
+        { "path": "<PRODUCTS>/VioraTests.xctest", "id": "F241758130BE8E6E00F342E8", "type": "wrapper.cfbundle", "index": false },
       ],
     },
   ],
   "targets": [
     {
-      "name": "Velvet",
+      "name": "Viora",
       "id": "38B6B6C8309F58A20005FF9E",
-      "product": "Products/Velvet.app",
+      "product": "Products/Viora.app",
       "product-type": "application",
       "build-phases": [
         "compile-sources",
@@ -76,12 +76,12 @@
         "SWIFT_VERSION": "6.0",
       },
     }, {
-      "name": "VelvetTests",
+      "name": "VioraTests",
       "id": "F241758030BE8E6E00F342E8",
-      "product": "Products/VelvetTests.xctest",
+      "product": "Products/VioraTests.xctest",
       "product-type": "bundle.unit-test",
       "dependencies": [
-        "Velvet",
+        "Viora",
       ],
       "build-phases": [
         "compile-sources",
@@ -101,7 +101,7 @@
         "SWIFT_EMIT_LOC_STRINGS": "NO",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "6.0",
-        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Velvet.app/Contents/MacOS/Velvet",
+        "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Viora.app/Contents/MacOS/Viora",
       },
     },
   ],

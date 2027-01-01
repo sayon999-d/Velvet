@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Velvet
+@testable import Viora
 
 private func video(_ id: String) -> String {
     #"{"videoRenderer":{"videoId":"\#(id)","title":{"simpleText":"\#(id)"}}}"#
