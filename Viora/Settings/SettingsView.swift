@@ -546,10 +546,46 @@ private struct AccountPane: View {
                             }
                         }
                         Spacer()
+                        Button("Add Account…") { app.showingSignIn = true }
                         Button("Sign Out", role: .destructive) { Task { await app.signOut() } }
                     }
                 } footer: {
-                    Text("Your session is stored only on this Mac, readable by your user account alone.")
+                    Text("Your session is stored only on this Mac in the macOS Keychain (ThisDeviceOnly).")
+                }
+                Section("Channels") {
+                    LabeledContent {
+                        Text("Active")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "checkmark")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Color.accentColor)
+                            Text(app.account?.name ?? "Default Channel")
+                        }
+                    }
+                }
+                let savedProfiles = SecureSessionStore.shared.loadProfiles()
+                if savedProfiles.count > 1 {
+                    let activeID = SecureSessionStore.shared.loadActiveAccountID()
+                    Section("Accounts") {
+                        ForEach(savedProfiles) { profile in
+                            HStack(spacing: 8) {
+                                if profile.id == activeID {
+                                    Image(systemName: "checkmark")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(profile.displayName)
+                                    if let email = profile.email, !email.isEmpty {
+                                        Text(email).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             case .signedOut, .unknown:
                 Section {
