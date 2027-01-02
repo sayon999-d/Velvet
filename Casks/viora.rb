@@ -1,9 +1,9 @@
 cask "viora" do
   arch arm: "AppleSilicon", intel: "Intel"
 
-  version "1.3.2"
-  sha256 arm:   "d65a06d8f5c69d9032ab99892c96336550952914aa801545436eb1c5742a33b1",
-         intel: "6766a821106652ede97ac528507f6600ee2719241584dea1229ed9b5d7345fa5"
+  version "1.3.3"
+  sha256 arm:   "aeab1debfc76a988836918541d242cb01e1cc5a2a7cdb8bc9c9c1ddcb826380d",
+         intel: "2eb710f186f78b5c91ae2c9dcfd4acfc59da33dc2f5c2e46b8feb928f17277d2"
 
   url "https://github.com/sayon999-d/viora/releases/download/v#{version}/Viora-#{version}-#{arch}.dmg"
   name "Viora"
