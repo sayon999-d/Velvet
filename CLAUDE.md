@@ -1,18 +1,19 @@
-# Velvet
+# Viora
 
 <!-- Written in ASD-STE100 Simplified Technical English style:
      short sentences, active voice, one instruction in each sentence. -->
 
 ## 1. General
 
-Velvet is a native YouTube client for macOS. It is free and open source (MIT). People install it from GitHub Releases and the Homebrew tap `subhashhhhhh/homebrew-velvet`, and it updates itself. Each change goes to real users, not only to the maintainer.
+Viora (based on upstream `subhashhhhhh/Velvet`, MIT) is a native YouTube client for macOS. It is free and open source (MIT). People install it from GitHub Releases (`sayon999-d/viora`) and the Homebrew cask (`Casks/viora.rb`), and it updates itself. Each change goes to real users, not only to the maintainer.
 
 The primary goal is low memory usage. Each change must keep memory usage low.
 
-Velvet uses these items:
+Viora uses these items:
 
 - macOS 15 (Sequoia) or later, on Apple silicon and Intel. Do not use APIs that need a later macOS without an `#available` check. Do not add code or downloads that only work on one processor; use `#if arch(x86_64)` where they differ (as in `ToolManager` and `ReleaseFeed`).
-- Two project files: `Velvet.xcodeproj` (Xcode 27 format) and `project.yml` (xcodegen, for Xcode 26). Keep the build settings the same in the two files. `install.sh` selects the correct one.
+- Two project files: `Viora.xcodeproj` (Xcode 27 format) and `project.yml` (xcodegen, for Xcode 26). Bundle ID is `com.sayon.viora`. URL scheme is `viora://` (with `velvet://` as a legacy fallback). Keep the build settings the same in the two files. `install.sh` selects the correct one.
+- Releases are built and signed with `"Viora Self-Signed"` by `.github/workflows/release.yml`, which also updates `updates/latest.json` and `Casks/viora.rb`.
 - Swift 6 and SwiftUI. The default actor isolation is the main actor.
 - mpv (MPVKit 1.0.0) for playback.
 - yt-dlp and a JavaScript runtime (deno) to get the stream URLs. ToolManager downloads and updates these tools.
@@ -21,7 +22,7 @@ Velvet uses these items:
 
 ## 2. Source structure
 
-All source files are in `Velvet/`. The unit tests are in `VelvetTests/`.
+All source files are in `Viora/`. The unit tests are in `VioraTests/`.
 
 | Folder | Contents |
 |---|---|

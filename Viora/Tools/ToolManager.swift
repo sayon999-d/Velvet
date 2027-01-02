@@ -370,7 +370,9 @@ final class ToolManager {
     private nonisolated static func verify(_ file: URL, digest: String?, name: String) async throws {
         guard let digest, digest.hasPrefix("sha256:") else { throw ToolError.checksumMismatch(name) }
         let expected = String(digest.dropFirst("sha256:".count)).lowercased()
-        guard expected.count == 64 else { throw ToolError.checksumMismatch(name) }
+        guard expected.count == 64, expected.allSatisfy({ $0.isHexDigit }) else {
+            throw ToolError.checksumMismatch(name)
+        }
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
         var hasher = SHA256()
@@ -407,7 +409,11 @@ final class ToolManager {
             try fm.moveItem(at: staging, to: final)
         } catch {
             if hadPrevious, fm.fileExists(atPath: old.path) {
-                try? fm.moveItem(at: old, to: final)
+                do {
+                    try fm.moveItem(at: old, to: final)
+                } catch let restoreError {
+                    Logger(subsystem: "viora", category: "Tools").error("Failed to restore \(tool.rawValue, privacy: .public) from \(old.path, privacy: .public): \(restoreError.localizedDescription, privacy: .public)")
+                }
             }
             try? fm.removeItem(at: staging)
             throw error

@@ -24,3 +24,13 @@ Viora releases are signed with the self-signed certificate **`Viora Self-Signed`
 ## Historical Note (`v1.3.2` → `v1.3.3`)
 
 Earlier releases (`v1.3.1` / `v1.3.2`) were signed with `"Viora Self-Signed"` in CI while `BundleSignature.identity` still referenced `"Velvet Self-Signed"`. Upgrading to `v1.3.3` therefore opens the GitHub Releases page once; from `v1.3.3` onward, **Install and Relaunch** verifies and installs updates in place.
+
+## Future Hardened Runtime Plan
+
+`ENABLE_APP_SANDBOX` and `ENABLE_HARDENED_RUNTIME` remain `NO` in `project.yml` for self-signed builds. Before testing `ENABLE_HARDENED_RUNTIME: YES` with a Developer ID / notarized build, configure these minimum entitlements:
+
+- `com.apple.security.cs.disable-library-validation`
+- `com.apple.security.cs.allow-jit`
+- `com.apple.security.cs.allow-unsigned-executable-memory`
+- `com.apple.security.network.client`
+- `com.apple.security.files.user-selected.read-write`
