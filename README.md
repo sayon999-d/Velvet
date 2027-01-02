@@ -8,7 +8,7 @@
 
 <p align="center">
   A YouTube client for macOS that uses little memory.<br>
-  Version 1.3.4 · macOS 15 or later · Apple silicon and Intel · Free and open source (MIT)
+  Version 1.3.5 · macOS 15 or later · Apple silicon and Intel · Free and open source (MIT)
 </p>
 
 ---

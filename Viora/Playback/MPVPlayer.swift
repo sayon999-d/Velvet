@@ -878,12 +878,12 @@ final class MPVPlayer {
             if abs(v - bufferedUntil) >= 1.0 || v < bufferedUntil { bufferedUntil = v }
         case ("time-pos", .double(let v)):
             playedSinceLoad = true
-            onTimeChange?(v)
             // mpv reports every frame; publish ~4×/s normally, ~1×/s in PiP.
             let minInterval = isInPiP ? 1.0 : 0.25
             if abs(v - lastPublishedPosition) >= minInterval || v < lastPublishedPosition {
                 lastPublishedPosition = v
                 position = v
+                onTimeChange?(v)
             }
             if isLoading { isLoading = false }
             checkVideoArrives(at: v)

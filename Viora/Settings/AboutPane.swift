@@ -23,11 +23,6 @@ struct AboutPane: View {
                             .textSelection(.enabled)
                         Text("A native YouTube client for macOS.")
                             .foregroundStyle(.secondary)
-                        HStack(spacing: 4) {
-                            Text("Made by")
-                            TextLink("Sayon", url: Self.developerURL)
-                        }
-                        .padding(.top, 4)
                     }
                     Spacer(minLength: 0)
                 }
