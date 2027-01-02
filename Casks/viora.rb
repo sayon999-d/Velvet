@@ -10,6 +10,7 @@ cask "viora" do
   desc "Native macOS YouTube desktop client"
   homepage "https://github.com/sayon999-d/viora"
 
+  auto_updates true
   depends_on macos: ">= :sequoia"
 
   app "Viora.app"

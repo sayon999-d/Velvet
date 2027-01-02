@@ -100,7 +100,7 @@ private struct SignInStep: View {
             VStack(spacing: 8) {
                 Text("Sign in to YouTube")
                     .font(.system(size: 30, weight: .bold))
-                Text("Velvet shows what YouTube shows you.")
+                Text("Viora shows what YouTube shows you.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
             }
@@ -289,7 +289,7 @@ private struct SetupStrip: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Setting up playback").font(.callout.weight(.semibold))
-                    Text("Velvet downloads yt-dlp and \(Tool(runtime).displayName), which find each video's streams.")
+                    Text("Viora downloads yt-dlp and \(Tool(runtime).displayName), which find each video's streams.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

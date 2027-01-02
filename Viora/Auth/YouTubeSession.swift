@@ -195,9 +195,14 @@ nonisolated struct SessionStore: Sendable {
         return decoded
     }
 
-    func save(_ cookies: [StoredCookie]) {
-        guard let data = try? JSONEncoder().encode(cookies) else { return }
-        _ = keychain.save(data)
+    @discardableResult
+    func save(_ cookies: [StoredCookie]) -> Bool {
+        guard let data = try? JSONEncoder().encode(cookies) else { return false }
+        let ok = keychain.save(data)
+        if !ok {
+            Logger(subsystem: "viora", category: "Session").error("Failed to save session cookies to Keychain")
+        }
+        return ok
     }
 
     func clear() {

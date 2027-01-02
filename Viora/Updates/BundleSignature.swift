@@ -22,7 +22,7 @@ nonisolated enum BundleSignature {
         return running == candidate
     }
 
-    static let identity = "Velvet Self-Signed"
+    static let identity = "Viora Self-Signed"
 
     /// Whether the running app is signed with Velvet's release certificate. An ad-hoc or
     /// development build can't vouch for a download, so it offers the release page instead.

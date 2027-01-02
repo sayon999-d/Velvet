@@ -310,6 +310,23 @@ final class MPVPlayer {
     /// mpv's active hardware decoder ("videotoolbox"), or "no"/empty for software decoding.
     private(set) var hardwareDecoder: String?
 
+    /// Secret-free playback diagnostics snapshot (no URLs, cookies, or tokens).
+    var diagnosticsSummary: String {
+        let res = videoSize.map { "\(Int($0.width))×\(Int($0.height))" } ?? "Unknown"
+        let decoder = (hardwareDecoder.map { $0.isEmpty || $0 == "no" ? "software" : $0 }) ?? "Unknown"
+        let buffer = max(0, bufferedUntil - position)
+        return [
+            "Resolution: \(res)",
+            "Decoder: \(decoder)",
+            "Position: \(String(format: "%.1f", position))s / \(String(format: "%.1f", duration))s",
+            "Buffer Ahead: \(String(format: "%.1f", buffer))s",
+            "Speed: \(speed.formatted())×",
+            "PiP: \(isInPictureInPicture ? "Yes" : "No")",
+            "Buffering: \(isBuffering ? "Yes" : "No")",
+            "Muted: \(isMuted ? "Yes" : "No") (Volume: \(Int(volume)))",
+        ].joined(separator: "\n")
+    }
+
     /// Fired (on the main actor) as playback time advances; used by SponsorBlock.
     @ObservationIgnored var onTimeChange: ((Double) -> Void)?
     /// Fired when playback pauses or resumes.
@@ -424,7 +441,7 @@ final class MPVPlayer {
             // ceiling. mpv's default prefetches up to an hour, i.e. always filling the cap.
             ("cache-secs", "30"),
             ("demuxer-max-bytes", "\(options.bufferMB)MiB"),
-            ("demuxer-max-back-bytes", "20MiB"),
+            ("demuxer-max-back-bytes", "8MiB"),
             ("network-timeout", "15"),
             // YouTube throttles open-ended range requests to ~500 KB/s; 10 MB chunks get full speed.
             // YouTube sometimes refuses a good link for a moment (HTTP 403), at the start or at a

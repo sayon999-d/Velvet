@@ -214,7 +214,7 @@ final class Preferences {
         defaultSpeed = { let s = get(.defaultSpeed, 1.0); return s.isFinite && s > 0 ? s : 1.0 }()
         autoplay = get(.autoplay, true)
         hardwareDecoding = get(.hardwareDecoding, true)
-        bufferMB = positive(.bufferMB, 150)
+        bufferMB = positive(.bufferMB, 64)
         prefetchOnHover = get(.prefetchOnHover, true)
         autoPictureInPicture = get(.autoPictureInPicture, true)
         pipOnScroll = get(.pipOnScroll, true)

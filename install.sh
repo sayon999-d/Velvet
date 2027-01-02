@@ -27,11 +27,13 @@ if security find-identity -p codesigning | grep -q '"Viora Self-Signed"'; then
   SIGNING=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Viora Self-Signed" DEVELOPMENT_TEAM="" OTHER_CODE_SIGN_FLAGS="--timestamp=none")
 fi
 
+LOG="${VIORA_BUILD_LOG:-/tmp/viora-build.log}"
 xcodebuild -project "$PROJECT" -scheme Viora -configuration Release -derivedDataPath "$DD" \
   CURRENT_PROJECT_VERSION="$BUILD_NUMBER" "${SIGNING[@]}" build 2>&1 \
-  | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+  | tee "$LOG" \
+  | grep -E "error:|BUILD (SUCCEEDED|FAILED)"
 APP="$DD/Build/Products/Release/Viora.app"
-[ -d "$APP" ] || { echo "build failed"; exit 1; }
+[ -d "$APP" ] || { echo "build failed (see $LOG)"; exit 1; }
 STAGE="/Applications/.Viora-staging.app"
 rm -rf "$STAGE"
 ditto "$APP" "$STAGE"

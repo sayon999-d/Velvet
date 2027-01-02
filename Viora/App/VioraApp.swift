@@ -49,7 +49,7 @@ struct VelvetApp: App {
         .defaultSize(width: 1280, height: 800)
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button("About Velvet") { AboutPanel.show(tools: app.tools) }
+                Button("About Viora") { AboutPanel.show(tools: app.tools) }
                 Button("Check for Updates…") {
                     app.openSettings(.about)
                     app.updates.checkNow()
