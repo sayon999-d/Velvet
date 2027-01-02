@@ -100,7 +100,7 @@ import Testing
             #expect(p.defaultSpeed == 1.0)
             #expect(p.autoplay == true)
             #expect(p.hardwareDecoding == true)
-            #expect(p.bufferMB == 150)
+            #expect(p.bufferMB == 64)
             #expect(p.pipStyle == .floating)
             #expect(p.autoCaptions == false)
             #expect(p.theaterMode == false)
@@ -144,7 +144,7 @@ import Testing
         p.defaultSpeed = 1.75
         p.autoplay = false
         p.hardwareDecoding = false
-        p.bufferMB = 64
+        p.bufferMB = 128
         p.prefetchOnHover = false
         p.autoPictureInPicture = false
         p.pipOnScroll = false

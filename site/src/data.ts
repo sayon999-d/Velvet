@@ -7,7 +7,7 @@ const manifest = JSON.parse(
   fs.readFileSync(path.resolve(process.cwd(), '../updates/latest.json'), 'utf8'),
 ) as { version: string; tag: string; archives: Record<string, { size: number }> };
 
-export const repo = 'https://github.com/subhashhhhhh/Velvet';
+export const repo = 'https://github.com/sayon999-d/viora';
 export const version = manifest.version;
 const base = `${repo}/releases/download/${manifest.tag}`;
 const mb = (key: string) => Math.round((manifest.archives[key]?.size ?? 0) / 1_000_000);
@@ -19,20 +19,21 @@ export const downloads = [
   {
     slug: 'apple-silicon',
     name: 'Apple silicon',
-    file: `Velvet-${manifest.version}-AppleSilicon.dmg`,
-    url: `${base}/Velvet-${manifest.version}-AppleSilicon.dmg`,
+    file: `Viora-${manifest.version}-AppleSilicon.dmg`,
+    url: `${base}/Viora-${manifest.version}-AppleSilicon.dmg`,
     mb: mb('AppleSilicon'),
   },
   {
     slug: 'intel',
     name: 'Intel',
-    file: `Velvet-${manifest.version}-Intel.dmg`,
-    url: `${base}/Velvet-${manifest.version}-Intel.dmg`,
+    file: `Viora-${manifest.version}-Intel.dmg`,
+    url: `${base}/Viora-${manifest.version}-Intel.dmg`,
     mb: mb('Intel'),
   },
 ];
 export const checksums = `${base}/SHA256SUMS-${manifest.version}.txt`;
-export const brew = 'brew install --cask subhashhhhhh/velvet/velvet';
+export const brew =
+  'brew tap sayon999-d/viora https://github.com/sayon999-d/viora && brew trust --cask sayon999-d/viora/viora && brew install --cask viora';
 
 // Memory figures, in MB ("Memory" in Activity Monitor).
 // `compare` is the maintainer's measurement from the README: the same 1440p video on one Mac.
@@ -42,7 +43,7 @@ export const memory = {
   axisMax: 1500,
   compare: [
     { name: 'youtube.com in Safari', mb: 1400, velvet: false },
-    { name: 'Velvet', mb: 360, velvet: true },
+    { name: 'Viora', mb: 360, velvet: true },
   ],
   sequoia: [
     { name: '1080p', mb: 172 },
@@ -52,7 +53,7 @@ export const memory = {
 
 // The same bookmarklet that Settings › General copies (SettingsView.swift).
 export const bookmarklet =
-  "javascript:(()=>{document.querySelector('video')?.pause();location.href='velvet://open?url='+encodeURIComponent(location.href)})()";
+  "javascript:(()=>{document.querySelector('video')?.pause();location.href='viora://open?url='+encodeURIComponent(location.href)})()";
 
 // Every service that the app connects to (README §3).
 export const services = [

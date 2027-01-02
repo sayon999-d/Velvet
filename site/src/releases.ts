@@ -10,7 +10,7 @@ import { version as latest } from './data';
 
 export type Release = { version: string; date: string | null; notesHtml: string };
 
-const repoApi = 'https://api.github.com/repos/subhashhhhhh/Velvet/releases?per_page=100';
+const repoApi = 'https://api.github.com/repos/sayon999-d/viora/releases?per_page=100';
 const notesDir = path.resolve(process.cwd(), '../docs/releases');
 
 const parts = (v: string) => v.split('.').map(Number);
@@ -26,7 +26,7 @@ const compare = (a: string, b: string) => {
 async function publishDates(): Promise<Map<string, string>> {
   try {
     const res = await fetch(repoApi, {
-      headers: { 'User-Agent': 'velvet-site-build', Accept: 'application/vnd.github+json' },
+      headers: { 'User-Agent': 'viora-site-build', Accept: 'application/vnd.github+json' },
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
