@@ -34,3 +34,14 @@ Earlier releases (`v1.3.1` / `v1.3.2`) were signed with `"Viora Self-Signed"` in
 - `com.apple.security.cs.allow-unsigned-executable-memory`
 - `com.apple.security.network.client`
 - `com.apple.security.files.user-selected.read-write`
+
+### Verification Commands (for Developer ID / Notarized Branch)
+
+```sh
+codesign --verify --deep --strict --options=runtime /Applications/Viora.app
+spctl -a -vv --type execute /Applications/Viora.app
+xcrun notarytool submit Viora-<version>-AppleSilicon.dmg --keychain-profile "notary" --wait
+xcrun stapler staple Viora-<version>-AppleSilicon.dmg
+```
+
+Test matrix: smoke-test self-signed `v1.3.4` first, then validate Hardened Runtime on a separate Developer ID branch/tag.

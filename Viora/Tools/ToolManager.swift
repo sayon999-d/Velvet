@@ -84,6 +84,7 @@ nonisolated enum Tool: String, CaseIterable, Codable, Sendable, Identifiable {
 
 nonisolated enum ToolError: LocalizedError {
     case noAsset(String), checksumMismatch(String), missingExecutable(String), github(Int)
+    case rollbackFailed(tool: String, backupPath: String, underlyingError: String)
 
     var errorDescription: String? {
         switch self {
@@ -91,6 +92,8 @@ nonisolated enum ToolError: LocalizedError {
         case .checksumMismatch(let name): "\(name) download was corrupted (checksum mismatch)."
         case .missingExecutable(let name): "\(name) installed but its executable is missing."
         case .github(let code): "GitHub returned HTTP \(code)."
+        case .rollbackFailed(let tool, let backupPath, let underlying):
+            "Failed to restore \(tool) backup at \(backupPath): \(underlying)"
         }
     }
 }
@@ -413,6 +416,8 @@ final class ToolManager {
                     try fm.moveItem(at: old, to: final)
                 } catch let restoreError {
                     Logger(subsystem: "viora", category: "Tools").error("Failed to restore \(tool.rawValue, privacy: .public) from \(old.path, privacy: .public): \(restoreError.localizedDescription, privacy: .public)")
+                    try? fm.removeItem(at: staging)
+                    throw ToolError.rollbackFailed(tool: tool.displayName, backupPath: old.path, underlyingError: restoreError.localizedDescription)
                 }
             }
             try? fm.removeItem(at: staging)
