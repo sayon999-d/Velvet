@@ -439,7 +439,7 @@ final class MPVPlayer {
             ("cache", "yes"),
             // Buffer by time (30s ahead is plenty to ride out hiccups); the MB setting is only a
             // ceiling. mpv's default prefetches up to an hour, i.e. always filling the cap.
-            ("cache-secs", "30"),
+            ("cache-secs", "15"),
             ("demuxer-max-bytes", "\(options.bufferMB)MiB"),
             ("demuxer-max-back-bytes", "8MiB"),
             ("network-timeout", "15"),
@@ -641,6 +641,9 @@ final class MPVPlayer {
 
     private func applyScalingProfile(lowPower: Bool) {
         isInPiP = lowPower
+        if lowPower {
+            Task { await ImagePipeline.shared.trim() }
+        }
         guard let core else { return }
         if lowPower {
             core.set("scale", "bilinear")

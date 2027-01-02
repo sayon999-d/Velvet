@@ -28,6 +28,9 @@ actor ImagePipeline {
         cache.totalCostLimit = memoryBudgetMB << 20
     }
 
+    /// Drops in-memory decoded bitmaps (they reload cheaply from the disk URLCache).
+    func trim() { cache.removeAllObjects() }
+
     /// Returns `url` decoded so its longest side is at most `maxPixel` pixels.
     func image(for url: URL, maxPixel: Int) async -> CGImage? {
         // Bucket sizes so slightly different layouts share cache entries.

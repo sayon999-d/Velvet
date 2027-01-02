@@ -30,7 +30,7 @@ targets:
       base:
         PRODUCT_NAME: Viora
         PRODUCT_BUNDLE_IDENTIFIER: com.sayon.viora
-        MARKETING_VERSION: "1.3.3"
+        MARKETING_VERSION: "1.3.4"
         CURRENT_PROJECT_VERSION: "1"
         MACOSX_DEPLOYMENT_TARGET: "15.0"
         GENERATE_INFOPLIST_FILE: YES
@@ -39,6 +39,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         COMBINE_HIDPI_IMAGES: YES
+        # Hardened Runtime / Sandbox remain off for self-signed builds. When enabling later
+        # with Developer ID + notarization, libmpv/yt-dlp/deno will need:
+        # allow-jit, allow-unsigned-executable-memory, disable-library-validation.
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: NO
         CODE_SIGN_STYLE: Automatic

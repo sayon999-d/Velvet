@@ -368,8 +368,9 @@ final class ToolManager {
 
     @concurrent
     private nonisolated static func verify(_ file: URL, digest: String?, name: String) async throws {
-        guard let digest, digest.hasPrefix("sha256:") else { return } // older releases lack digests
+        guard let digest, digest.hasPrefix("sha256:") else { throw ToolError.checksumMismatch(name) }
         let expected = String(digest.dropFirst("sha256:".count)).lowercased()
+        guard expected.count == 64 else { throw ToolError.checksumMismatch(name) }
         let handle = try FileHandle(forReadingFrom: file)
         defer { try? handle.close() }
         var hasher = SHA256()
@@ -400,8 +401,17 @@ final class ToolManager {
 
         let old = root.appending(path: ".\(tool.rawValue)-old")
         try? fm.removeItem(at: old)
-        if fm.fileExists(atPath: final.path) { try fm.moveItem(at: final, to: old) }
-        try fm.moveItem(at: staging, to: final)
+        let hadPrevious = fm.fileExists(atPath: final.path)
+        if hadPrevious { try fm.moveItem(at: final, to: old) }
+        do {
+            try fm.moveItem(at: staging, to: final)
+        } catch {
+            if hadPrevious, fm.fileExists(atPath: old.path) {
+                try? fm.moveItem(at: old, to: final)
+            }
+            try? fm.removeItem(at: staging)
+            throw error
+        }
         try? fm.removeItem(at: old)
     }
 

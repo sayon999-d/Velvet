@@ -100,7 +100,7 @@ import Testing
             #expect(p.defaultSpeed == 1.0)
             #expect(p.autoplay == true)
             #expect(p.hardwareDecoding == true)
-            #expect(p.bufferMB == 64)
+            #expect(p.bufferMB == 32)
             #expect(p.pipStyle == .floating)
             #expect(p.autoCaptions == false)
             #expect(p.theaterMode == false)

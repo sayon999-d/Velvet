@@ -27,7 +27,8 @@ nonisolated enum ReleaseFeed {
 
     /// Release notes end the in-app changelog at this marker; what follows is for people
     /// downloading by hand.
-    static let installMarker = "<!-- velvet:install -->"
+    static let installMarker = "<!-- viora:install -->"
+    private static let legacyInstallMarker = "<!-- velvet:install -->"
 
     /// The build for this Mac's processor. An Intel build stays on Intel builds even when it
     /// runs under Rosetta.
@@ -118,7 +119,8 @@ nonisolated enum ReleaseFeed {
     }
 
     static func changelog(from body: String) -> String {
-        let text = body.range(of: installMarker).map { String(body[..<$0.lowerBound]) } ?? body
+        let marker = body.range(of: installMarker) ?? body.range(of: legacyInstallMarker)
+        let text = marker.map { String(body[..<$0.lowerBound]) } ?? body
         return text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
