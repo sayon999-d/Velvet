@@ -1,17 +1,17 @@
 {
-  "version": "1.3.1",
-  "tag": "v1.3.1",
-  "notes": "Viora 1.3.1\n\nhttps://github.com/sayon999-d/viora/releases/tag/v1.3.1",
+  "version": "1.3.2",
+  "tag": "v1.3.2",
+  "notes": "Viora 1.3.2\n\nhttps://github.com/sayon999-d/viora/releases/tag/v1.3.2",
   "archives": {
     "AppleSilicon": {
-      "name": "Viora-1.3.1-AppleSilicon.zip",
-      "size": 19358134,
-      "sha256": "40a11f71331cbc4c25f50cd39dfcbf0d20517cb4e6d78d819bf44e92a2070386"
+      "name": "Viora-1.3.2-AppleSilicon.zip",
+      "size": 19367968,
+      "sha256": "ba59ae5b247cef5a2d6a688a525ba65d6d2607e9b0bf928683b54355b2ee2abd"
     },
     "Intel": {
-      "name": "Viora-1.3.1-Intel.zip",
-      "size": 21104116,
-      "sha256": "b388c10f93e5e9acf7c4505e8264fdd030d65b72e9e205849d28e59fab12b25f"
+      "name": "Viora-1.3.2-Intel.zip",
+      "size": 21117093,
+      "sha256": "9fd7997fc3569cb69b8bc7fd56c8432cd677638a2042836ad412a8efa717dd86"
     }
   }
 }
